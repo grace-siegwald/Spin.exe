@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Library</OutputType>
+		<TargetFramework>net8.0</TargetFramework>
+		<PublishReadyToRun>false</PublishReadyToRun>
+		<TieredCompilation>false</TieredCompilation>
+	</PropertyGroup>
+	<ItemGroup>
+		<Compile Remove="Properties\**" />
+		<Compile Remove="Sprite2\**" />
+		<EmbeddedResource Remove="Properties\**" />
+		<EmbeddedResource Remove="Sprite2\**" />
+		<None Remove="Properties\**" />
+		<None Remove="Sprite2\**" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*" />
+	</ItemGroup>
+</Project>
