@@ -27,7 +27,7 @@
     <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.*" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Gameplay\" />
+    <Folder Include="Content\Fonts\" />
     <Folder Include="Economy\" />
   </ItemGroup>
   <ItemGroup>

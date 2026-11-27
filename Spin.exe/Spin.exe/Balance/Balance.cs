@@ -1,5 +1,5 @@
 
-namespace Spin.exe.Balance
+namespace Spin.exe
 {
     /// <summary>
     /// Every tunable number in one place.

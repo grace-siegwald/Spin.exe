@@ -1,7 +1,7 @@
 ﻿
 using Microsoft.Xna.Framework;
 
-namespace Spin.exe.UI
+namespace Spin.exe
 {
     /// <summary>
     /// Every color used in the game in one place

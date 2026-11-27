@@ -1,26 +1,39 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using Spin.exe.UI;
 
 namespace Spin.exe
 {
     public class Game1 : Game
     {
-        private GraphicsDeviceManager _graphics;
-        private SpriteBatch _spriteBatch;
-
+        // --- Window Name ---
+        private string windowName = "Spin.exe";
+        
+        // --- Window Resolution ---
         private int windowWidth = 1280;
         private int windowHeight = 720;
+        private Vector2 windowMiddle => new Vector2(windowWidth / 2f, windowHeight / 2f);
 
-        public Game1()
+        // -- XNA Stuff ---
+        private GraphicsDeviceManager _graphics;
+        private SpriteBatch _spriteBatch;
+        private SpriteFont _uiFont;
+        private Spinner _spinner;
+
+        public Game1() 
         {
             _graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
 
+            Window.Title = windowName;
             _graphics.PreferredBackBufferWidth = windowWidth;
             _graphics.PreferredBackBufferHeight = windowHeight;
+
+            // -- Game Components --
+            _spinner = new Spinner(this, windowMiddle, "TempSpinner");
+            _spinner.ShowMarkers = true;
+            Components.Add(_spinner);
         }
 
         protected override void Initialize()
@@ -33,16 +46,15 @@ namespace Spin.exe
         protected override void LoadContent()
         {
             _spriteBatch = new SpriteBatch(GraphicsDevice);
-
-            // TODO: use this.Content to load your game content here
+            _uiFont = this.Content.Load<SpriteFont>("Fonts/W95FA");
         }
 
         protected override void Update(GameTime gameTime)
         {
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
+            
 
-            // TODO: Add your update logic here
 
             base.Update(gameTime);
         }
@@ -51,7 +63,11 @@ namespace Spin.exe
         {
             GraphicsDevice.Clear(ColorPalette.Paper);
 
-            // TODO: Add your drawing code here
+            // -- Sprite Batch -- 
+            _spriteBatch.Begin();
+            _spinner.Draw(_spriteBatch); // draw the spinner
+            _spriteBatch.DrawString(_uiFont, "Bits: 0", new Vector2(16, 16), ColorPalette.Ink); // draw the currency TEMP
+            _spriteBatch.End();
 
             base.Draw(gameTime);
         }
