@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Spin.exe.UI;
 
 namespace Spin.exe
 {
@@ -9,11 +10,17 @@ namespace Spin.exe
         private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
 
+        private int windowWidth = 1280;
+        private int windowHeight = 720;
+
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
+
+            _graphics.PreferredBackBufferWidth = windowWidth;
+            _graphics.PreferredBackBufferHeight = windowHeight;
         }
 
         protected override void Initialize()
@@ -42,7 +49,7 @@ namespace Spin.exe
 
         protected override void Draw(GameTime gameTime)
         {
-            GraphicsDevice.Clear(Color.CornflowerBlue);
+            GraphicsDevice.Clear(ColorPalette.Paper);
 
             // TODO: Add your drawing code here
 

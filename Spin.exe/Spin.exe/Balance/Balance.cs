@@ -1,20 +1,18 @@
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 
-namespace Spin.exe
+namespace Spin.exe.Balance
 {
     /// <summary>
-    /// Balance.cs  -  Fidget Spinner idle game: every tunable number in one place.
-    /// Tuned with a physics simulation (see /balance-sim) to reach the Golden
-    /// Spinner in ~53-68 min depending on how actively the player flicks.
+    /// Every tunable number in one place.
+    /// Tuned to be ~60 minutes to reach Golden Spinner
     /// </summary>
     public static class Balance
     {
-        // CURRENCY = "Bits". One full rotation of the spinner earns Bits.
-        // At Arms level 0 that is exactly 1 Bit per spin.
-        // Pricing rule: each upgrade costs about 30-75 seconds of your Bits income
-        // at the point in the run where you are meant to buy it.
+        /// CURRENCY = Bits. One full rotation of the spinner earns Bits.
+        /// At Arms level 0 that is exactly 1 Bit per spin.
+        /// 
+        /// Pricing rule: each upgrade costs about 30-75 seconds of your Bits income
+        /// at the point in the run where you are meant to buy it.
+        
         // --- PHYSICS ---
         // Each frame:  rpm += (automatorPush - rpm / Tau - ConstFriction) * dt
         //              rpm  = clamp(rpm, 0, BearingMaxRpm)
@@ -31,7 +29,7 @@ namespace Spin.exe
               "Hybrid Ceramic", "Full Ceramic", "Mag-Lev", "Superconductor", "Zero-Point" };
         public static readonly float[] BearingMaxRpm =
             { 60, 100, 170, 280, 460, 780, 1300, 2150, 3600, 6000, 10000 };
-        public static readonly long[] BearingCost =        // cost in Bits to BUY level i
+        public static readonly long[] BearingCost = // cost in Bits to BUY level i
             { 0, 52, 300, 850, 2200, 4600, 20000, 44000, 180000, 360000, 700000 };
 
         // --- MATERIAL (momentum) --- 
@@ -59,9 +57,13 @@ namespace Spin.exe
         // BurstCycle seconds. Durability = number of bursts before it BREAKS and is removed.
         public struct Automator
         {
-            public string Name; public long Cost; public float Push;
-            public float BurstOn, BurstCycle; public int Durability;
-            public float LifetimeSeconds => Durability * BurstCycle;
+            public string Name; 
+            public long Cost; 
+            public float Push; // RPM's added to spinners speed.
+            public float BurstOn; // number of seconds a burst lasts (a burst lasts for BurstOn seconds).
+            public float BurstCycle; // frequency of a burst (a burst occurs every BurstCycle seconds).
+            public int Durability; // number of bursts before it breaks.
+            public float LifetimeSeconds => Durability * BurstCycle; // the total number of seconds an automator will last.
         }
         public static readonly Automator[] Automators =
         {
@@ -77,7 +79,8 @@ namespace Spin.exe
         };
 
         // Desk slots for automators: start with 2, buy up to 6.
-        public const int SlotsStart = 2, SlotsMax = 6;
+        public const int SlotsStart = 2;
+        public const int SlotsMax = 6;
         public static readonly long[] SlotCost = { 1100, 12000, 52000, 230000 }; // 3rd, 4th, 5th, 6th
 
         // --- WIN ---
