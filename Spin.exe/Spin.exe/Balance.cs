@@ -1,0 +1,87 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+
+namespace Spin.exe
+{
+    /// <summary>
+    /// Balance.cs  -  Fidget Spinner idle game: every tunable number in one place.
+    /// Tuned with a physics simulation (see /balance-sim) to reach the Golden
+    /// Spinner in ~53-68 min depending on how actively the player flicks.
+    /// </summary>
+    public static class Balance
+    {
+        // CURRENCY = "Bits". One full rotation of the spinner earns Bits.
+        // At Arms level 0 that is exactly 1 Bit per spin.
+        // Pricing rule: each upgrade costs about 30-75 seconds of your Bits income
+        // at the point in the run where you are meant to buy it.
+        // --- PHYSICS ---
+        // Each frame:  rpm += (automatorPush - rpm / Tau - ConstFriction) * dt
+        //              rpm  = clamp(rpm, 0, BearingMaxRpm)
+        // A full rotation (360 deg) pays out BitsPerRotation(armsLevel) Bits.
+        public const float ConstFriction = 1f; // RPM lost per second, so it always stops
+        public const float FlickMaxBoost = 300f; // RPM a perfect flick adds (scale by mouse release speed)
+
+        // Speed tiers for juice (particles / sound / shake). Fraction of bearing cap.
+        public const float TierMedium = 0.25f, TierFast = 0.55f, TierUltra = 0.85f;
+
+        // --- BEARING (max RPM cap) ---
+        public static readonly string[] BearingNames =
+            { "Plastic Bushing", "Steel 608", "ABEC-3", "ABEC-5", "ABEC-7", "ABEC-9",
+              "Hybrid Ceramic", "Full Ceramic", "Mag-Lev", "Superconductor", "Zero-Point" };
+        public static readonly float[] BearingMaxRpm =
+            { 60, 100, 170, 280, 460, 780, 1300, 2150, 3600, 6000, 10000 };
+        public static readonly long[] BearingCost =        // cost in Bits to BUY level i
+            { 0, 52, 300, 850, 2200, 4600, 20000, 44000, 180000, 360000, 700000 };
+
+        // --- MATERIAL (momentum) --- 
+        // Tau = coast time constant in seconds. Higher = spins longer between flicks.
+        public static readonly string[] MaterialNames =
+            { "Jelly Plastic", "Frosted Acrylic", "Aluminum", "Brass", "Chrome", "Tungsten", "Holo-Tungsten" };
+        public static readonly float[] MaterialTau = { 4, 6, 8, 11, 15, 20, 27 };
+        public static readonly long[] MaterialCost = { 0, 220, 1200, 13000, 31000, 63000, 460000 };
+
+        // --- ARMS (Bits per rotation) ---
+        // 30 levels. Each level adds +1 per rotation. Every 10th level bolts on a
+        // NEW ARM (3 -> 4 -> 5 -> 6 arms) and DOUBLES the payout.
+        public const int ArmsMaxLevel = 30;
+        public static long BitsPerRotation(int level) => (1 + level) * (1L << (level / 10));
+        public static int VisibleArms(int level) => 3 + level / 10;
+        public static readonly long[] ArmsCost = // cost to go from level i to i+1
+        {
+                35,     80,    200,    270,    560,    670,    780,   1500,   1700,   3100,
+              6900,   7500,  14000,  15000,  16000,  17000,  29000,  31000,  33000,  34000,
+            120000, 130000, 150000, 170000, 240000, 250000, 260000, 270000, 460000, 480000
+        };
+
+        // --- AUTOMATION ---
+        // Each blower pushes in bursts: adds Push RPM/s for BurstOn seconds every
+        // BurstCycle seconds. Durability = number of bursts before it BREAKS and is removed.
+        public struct Automator
+        {
+            public string Name; public long Cost; public float Push;
+            public float BurstOn, BurstCycle; public int Durability;
+            public float LifetimeSeconds => Durability * BurstCycle;
+        }
+        public static readonly Automator[] Automators =
+        {
+            new Automator { Name = "Mini USB Fan",    Cost = 32,     Push = 12,  BurstOn = 2, BurstCycle = 5, Durability = 36 },
+            new Automator { Name = "Desk Fan",        Cost = 120,    Push = 15,  BurstOn = 2, BurstCycle = 5, Durability = 36 },
+            new Automator { Name = "Box Fan",         Cost = 260,    Push = 24,  BurstOn = 2, BurstCycle = 5, Durability = 40 },
+            new Automator { Name = "Handheld Blower", Cost = 1000,   Push = 24,  BurstOn = 2, BurstCycle = 4, Durability = 50 },
+            new Automator { Name = "Backpack Blower", Cost = 4000,   Push = 30,  BurstOn = 2, BurstCycle = 4, Durability = 55 },
+            new Automator { Name = "Gas Blower",      Cost = 7400,   Push = 37,  BurstOn = 2, BurstCycle = 4, Durability = 60 },
+            new Automator { Name = "Model Jet",       Cost = 33000,  Push = 47,  BurstOn = 2, BurstCycle = 4, Durability = 65 },
+            new Automator { Name = "Turboprop",       Cost = 58000,  Push = 59,  BurstOn = 2, BurstCycle = 4, Durability = 70 },
+            new Automator { Name = "Turbofan",        Cost = 120000, Push = 111, BurstOn = 2, BurstCycle = 4, Durability = 75 },
+        };
+
+        // Desk slots for automators: start with 2, buy up to 6.
+        public const int SlotsStart = 2, SlotsMax = 6;
+        public static readonly long[] SlotCost = { 1100, 12000, 52000, 230000 }; // 3rd, 4th, 5th, 6th
+
+        // --- WIN ---
+        public const long GoldenSpinnerCost = 10_000_000; // requires Zero-Point bearing
+        public const int GoldenRequiresBearing = 10;
+    }
+}
