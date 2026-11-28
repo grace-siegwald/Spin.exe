@@ -14,7 +14,7 @@ namespace Spin.exe
         /// at the point in the run where you are meant to buy it.
 
         // --- PHYSICS ---
-        // Each frame:  rpm += (automatorPush - rpm / Tau - ConstFriction) * dt
+        // Each frame:  rpm += (automatorPush - rpm / Tau - Friction) * dt
         //              rpm  = clamp(rpm, 0, BearingMaxRpm)
         // A full rotation (360 deg) pays out BitsPerRotation(armsLevel) Bits.
 

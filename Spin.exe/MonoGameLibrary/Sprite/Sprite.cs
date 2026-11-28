@@ -16,6 +16,7 @@ namespace MonoGameLibrary.Sprite
         //Vectors for Location Direction and Orgin
         public Vector2 Location, Direction, Origin;  //Origin starts at top left can be moved to center by uncommenting code in LoadContent
         public float Speed; 
+        /// <summary>Rotation in degrees</summary>
         public float Rotate;    //Rotation in degrees
         public SpriteEffects SpriteEffects;
         public Color DrawColor;

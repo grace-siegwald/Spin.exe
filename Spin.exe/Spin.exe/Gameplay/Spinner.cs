@@ -11,13 +11,26 @@ namespace Spin.exe
     /// </summary>
     public class Spinner : Sprite
     {
+        // Sprite uses degrees, so we convert Rpm -> Degrees per second
+        /// <summary>1 RPM turns the spinner 6 degrees per second (360° / 60 s).</summary>
+        private const float DegreesPerSecond = 360f / 60f;
+
         private string textureName;
+
+        // ------ Speed Values ------
         /// <summary>Revolutions per minute.</summary>
         public float Rpm { get; private set; }
         /// <summary>Push from the blowers, in RPM per second.</summary>
         public float Push { get; set; }
+
+
+        // ------ Component Values (Material, Bearing, Arms) ------
         /// <summary>Index into Balance.MaterialTau.</summary>
         public int MaterialLevel { get; set; }
+        /// <summary>Index into Balance.BearingMaxRpm.</summary>
+        public int BearingLevel { get; set; }
+        /// <summary>The fastest this bearing allows, in RPM.</summary>
+        public float MaxRpm => BearingMaxRpm[BearingLevel];
         /// <summary>Coast time in seconds.</summary>
         private float Tau => MaterialTau[MaterialLevel];
 
@@ -41,14 +54,18 @@ namespace Spin.exe
         {
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds; // the goat, seconds since the last frame
 
-            /// Order of operations (I think??):
-            ///     1. Apply friction // DONE
+            /// Order of operations:
+            ///     1. Apply friction
             ///     2. Clamp to the bearing's max RPM
             ///     3. Apply force (Turn RPM into rotation)
 
             // -- Apply Friction --
             Rpm += (Push - Rpm / Tau - Friction) * deltaTime; // friction formula
-            Rpm = MathHelper.Max(Rpm, 0f); // guardrail to never spin backwards (never go below zero)
+            // -- Clamp to Bearing max Rpm -- 
+            Rpm = MathHelper.Clamp(Rpm, 0f, MaxRpm); // never backwards, never past the bearing's cap
+            // -- Turn Rpm into Rotation --
+            float degreesThisFrame = Rpm*  DegreesPerSecond * deltaTime; // get the number of degrees we've moved this frame
+            Rotate = (Rotate + degreesThisFrame) % 360f; // apply the rotation, keep angle between 0 and 360
 
             base.Update(gameTime); // always last, builds the rectangle that Draw() uses
         }
@@ -58,7 +75,7 @@ namespace Spin.exe
         /// <summary>The flick calls this later.</summary>
         public void AddRpm(float amount)
         {
-            Rpm += amount;
+            Rpm = MathHelper.Min(Rpm + amount, MaxRpm); // cap the Rpm of a flick
         }
     }
 }
