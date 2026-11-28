@@ -2,7 +2,7 @@
 namespace Spin.exe
 {
     /// <summary>
-    /// Every tunable number in one place.
+    /// Every number in one place.
     /// Tuned to be ~60 minutes to reach Golden Spinner
     /// </summary>
     public static class Balance
@@ -12,15 +12,18 @@ namespace Spin.exe
         /// 
         /// Pricing rule: each upgrade costs about 30-75 seconds of your Bits income
         /// at the point in the run where you are meant to buy it.
-        
+
         // --- PHYSICS ---
         // Each frame:  rpm += (automatorPush - rpm / Tau - ConstFriction) * dt
         //              rpm  = clamp(rpm, 0, BearingMaxRpm)
         // A full rotation (360 deg) pays out BitsPerRotation(armsLevel) Bits.
-        public const float ConstFriction = 1f; // RPM lost per second, so it always stops
-        public const float FlickMaxBoost = 300f; // RPM a perfect flick adds (scale by mouse release speed)
 
-        // Speed tiers for juice (particles / sound / shake). Fraction of bearing cap.
+        /// <summary> RPM lost per second, so it always stops </summary>
+        public const float Friction = 1f;
+        /// <summary> RPM a perfect flick adds (scale by mouse release speed) </summary>
+        public const float FlickMaxBoost = 300f; 
+
+        // Speed tiers for *Game Feel* (particles / sound / shake). Fraction of bearing cap.
         public const float TierMedium = 0.25f, TierFast = 0.55f, TierUltra = 0.85f;
 
         // --- BEARING (max RPM cap) ---
@@ -33,7 +36,8 @@ namespace Spin.exe
             { 0, 52, 300, 850, 2200, 4600, 20000, 44000, 180000, 360000, 700000 };
 
         // --- MATERIAL (momentum) --- 
-        // Tau = coast time constant in seconds. Higher = spins longer between flicks.
+        // Tau = a material's coast time, in seconds. Higher = spins longer between flicks.
+        // Heavier materials coast longer
         public static readonly string[] MaterialNames =
             { "Jelly Plastic", "Frosted Acrylic", "Aluminum", "Brass", "Chrome", "Tungsten", "Holo-Tungsten" };
         public static readonly float[] MaterialTau = { 4, 6, 8, 11, 15, 20, 27 };
@@ -58,12 +62,17 @@ namespace Spin.exe
         public struct Automator
         {
             public string Name; 
-            public long Cost; 
-            public float Push; // RPM's added to spinners speed.
-            public float BurstOn; // number of seconds a burst lasts (a burst lasts for BurstOn seconds).
-            public float BurstCycle; // frequency of a burst (a burst occurs every BurstCycle seconds).
-            public int Durability; // number of bursts before it breaks.
-            public float LifetimeSeconds => Durability * BurstCycle; // the total number of seconds an automator will last.
+            public long Cost;
+            /// <summary> RPM's added to spinners speed by a Automator </summary>
+            public float Push;
+            /// <summary> Number of seconds a burst lasts (a burst lasts for BurstOn seconds). </summary>
+            public float BurstOn;
+            /// <summary> Frequency of a burst (a burst occurs every BurstCycle seconds). </summary>
+            public float BurstCycle;
+            /// <summary> Amount of bursts an Automator can perform before it breaks. </summary>
+            public int Durability;
+            /// <summary> The total number of seconds an Automator will last. </summary>
+            public float LifetimeSeconds => Durability * BurstCycle;
         }
         public static readonly Automator[] Automators =
         {

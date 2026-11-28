@@ -38,7 +38,7 @@ namespace Spin.exe
 
         protected override void Initialize()
         {
-            // TODO: Add your initialization logic here
+            _spinner.AddRpm(60);
 
             base.Initialize();
         }
@@ -67,6 +67,7 @@ namespace Spin.exe
             _spriteBatch.Begin();
             _spinner.Draw(_spriteBatch); // draw the spinner
             _spriteBatch.DrawString(_uiFont, "Bits: 0", new Vector2(16, 16), ColorPalette.Ink); // draw the currency TEMP
+            _spriteBatch.DrawString(_uiFont, $"RPM: {_spinner.Rpm:0.0}", new Vector2(16, 48), ColorPalette.Ink);
             _spriteBatch.End();
 
             base.Draw(gameTime);
