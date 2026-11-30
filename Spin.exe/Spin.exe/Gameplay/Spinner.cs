@@ -22,6 +22,8 @@ namespace Spin.exe
         public float Rpm { get; private set; }
         /// <summary>Push from the blowers, in RPM per second.</summary>
         public float Push { get; set; }
+        /// <summary>Distance from the bearing to the tip of an arm.</summary>
+        public float Radius => this.SpriteTexture.Width / 2f * Scale;
 
 
         // ------ Component Values (Material, Bearing, Arms) ------
