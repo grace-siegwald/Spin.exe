@@ -13,18 +13,23 @@ namespace Spin.exe
         /// Pricing rule: each upgrade costs about 30-75 seconds of your Bits income
         /// at the point in the run where you are meant to buy it.
 
+
         // --- PHYSICS ---
         // Each frame:  rpm += (automatorPush - rpm / Tau - Friction) * dt
         //              rpm  = clamp(rpm, 0, BearingMaxRpm)
         // A full rotation (360 deg) pays out BitsPerRotation(armsLevel) Bits.
-
         /// <summary> RPM lost per second, so it always stops </summary>
         public const float Friction = 1f;
         /// <summary> RPM a perfect flick adds (scale by mouse release speed) </summary>
-        public const float FlickMaxBoost = 300f; 
+        public const float FlickMaxBoost = 300f;
 
-        // Speed tiers for *Game Feel* (particles / sound / shake). Fraction of bearing cap.
+
+        // --- GAME FEEL ---
+        /// <summary>How many seconds of recent mouse movement count toward a flick's speed.</summary>
+        public const float FlickSampleWindow = 0.1f;
+        /// <summary> Speed tiers for *Game Feel* (particles, sound, shake, etc). Fraction of bearing cap.</summary>
         public const float TierMedium = 0.25f, TierFast = 0.55f, TierUltra = 0.85f;
+
 
         // --- BEARING (max RPM cap) ---
         public static readonly string[] BearingNames =
@@ -35,6 +40,7 @@ namespace Spin.exe
         public static readonly long[] BearingCost = // cost in Bits to BUY level i
             { 0, 52, 300, 850, 2200, 4600, 20000, 44000, 180000, 360000, 700000 };
 
+
         // --- MATERIAL (momentum) --- 
         // Tau = a material's coast time, in seconds. Higher = spins longer between flicks.
         // Heavier materials coast longer
@@ -42,6 +48,7 @@ namespace Spin.exe
             { "Jelly Plastic", "Frosted Acrylic", "Aluminum", "Brass", "Chrome", "Tungsten", "Holo-Tungsten" };
         public static readonly float[] MaterialTau = { 4, 6, 8, 11, 15, 20, 27 };
         public static readonly long[] MaterialCost = { 0, 220, 1200, 13000, 31000, 63000, 460000 };
+
 
         // --- ARMS (Bits per rotation) ---
         // 30 levels. Each level adds +1 per rotation. Every 10th level bolts on a
@@ -55,6 +62,7 @@ namespace Spin.exe
               6900,   7500,  14000,  15000,  16000,  17000,  29000,  31000,  33000,  34000,
             120000, 130000, 150000, 170000, 240000, 250000, 260000, 270000, 460000, 480000
         };
+
 
         // --- AUTOMATION ---
         // Each blower pushes in bursts: adds Push RPM/s for BurstOn seconds every
@@ -91,6 +99,7 @@ namespace Spin.exe
         public const int SlotsStart = 2;
         public const int SlotsMax = 6;
         public static readonly long[] SlotCost = { 1100, 12000, 52000, 230000 }; // 3rd, 4th, 5th, 6th
+
 
         // --- WIN ---
         public const long GoldenSpinnerCost = 10_000_000; // requires Zero-Point bearing
