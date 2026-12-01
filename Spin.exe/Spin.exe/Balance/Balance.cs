@@ -26,11 +26,11 @@ namespace Spin.exe
 
         // --- GAME FEEL ---
         /// <summary>How many seconds of recent mouse movement count toward a flick's speed.</summary>
-        public const float FlickSampleWindow = 0.1f;
+        public const float FlickSampleWindow = 0.08f;
         /// <summary> Speed tiers for *Game Feel* (particles, sound, shake, etc). Fraction of bearing cap.</summary>
         public const float TierMedium = 0.25f, TierFast = 0.55f, TierUltra = 0.85f;
         /// <summary>Drag speed (pixels per second) that counts as a perfect flick.</summary>
-        public const float FlickFullSpeed = 2500f / 0.8f;
+        public const float FlickFullSpeed = 3000f / 0.8f;
 
 
         // --- BEARING (max RPM cap) ---
