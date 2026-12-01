@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using MonoGameLibrary.Util;
 
 namespace Spin.exe
 {
@@ -19,6 +20,8 @@ namespace Spin.exe
         private SpriteBatch _spriteBatch;
         private SpriteFont _uiFont;
         private Spinner _spinner;
+        private MouseController _mouse;
+        private FlickController _flick;
 
         public Game1() 
         {
@@ -31,8 +34,12 @@ namespace Spin.exe
             _graphics.PreferredBackBufferHeight = windowHeight;
 
             // -- Game Components --
+            Components.Add(new InputHandler(this));
+            _mouse = new MouseController(this);
+            Components.Add(_mouse);
             _spinner = new Spinner(this, windowMiddle, "TempSpinner");
-            _spinner.ShowMarkers = true;
+            _flick = new FlickController(this, _spinner, _mouse);
+            Components.Add(_flick);
             Components.Add(_spinner);
         }
 
@@ -68,6 +75,7 @@ namespace Spin.exe
             _spinner.Draw(_spriteBatch); // draw the spinner
             _spriteBatch.DrawString(_uiFont, "Bits: 0", new Vector2(16, 16), ColorPalette.Ink); // draw the currency TEMP
             _spriteBatch.DrawString(_uiFont, $"RPM: {_spinner.Rpm:0.0}", new Vector2(16, 48), ColorPalette.Ink);
+            _spriteBatch.DrawString(_uiFont, $"IsGrabbed: {_flick.IsGrabbed}", new Vector2(16, 80), ColorPalette.Ink);
             _spriteBatch.End();
 
             base.Draw(gameTime);

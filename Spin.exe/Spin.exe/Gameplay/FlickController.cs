@@ -23,7 +23,12 @@ namespace Spin.exe
 
         public override void Update(GameTime gameTime)
         {
-            
+            if (mouse.LeftPressed && Game.IsActive && IsOverSpinner(mouse.Position))
+                IsGrabbed = true;
+            else if (mouse.LeftReleased && IsGrabbed)
+                IsGrabbed = false;
+
+            base.Update(gameTime);
         }
 
         private bool IsOverSpinner(Vector2 point)
