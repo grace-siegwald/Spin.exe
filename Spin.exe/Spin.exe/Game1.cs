@@ -45,8 +45,7 @@ namespace Spin.exe
 
         protected override void Initialize()
         {
-            _spinner.AddRpm(60);
-
+            //_spinner.BearingLevel = 10; // TEMP
             base.Initialize();
         }
 
@@ -73,10 +72,13 @@ namespace Spin.exe
             // -- Sprite Batch -- 
             _spriteBatch.Begin();
             _spinner.Draw(_spriteBatch); // draw the spinner
+            
+            // debug
             _spriteBatch.DrawString(_uiFont, "Bits: 0", new Vector2(16, 16), ColorPalette.Ink); // draw the currency TEMP
             _spriteBatch.DrawString(_uiFont, $"RPM: {_spinner.Rpm:0.0}", new Vector2(16, 48), ColorPalette.Ink);
             _spriteBatch.DrawString(_uiFont, $"IsGrabbed: {_flick.IsGrabbed}", new Vector2(16, 80), ColorPalette.Ink);
             _spriteBatch.DrawString(_uiFont, $"DragSpeed: {_flick.DragSpeed:0} px/s", new Vector2(16, 112), ColorPalette.Ink);
+            _spriteBatch.DrawString(_uiFont, $"Flick: {_flick.LastFlickStrength:P0}", new Vector2(16, 144), ColorPalette.Ink);
             _spriteBatch.End();
 
             base.Draw(gameTime);

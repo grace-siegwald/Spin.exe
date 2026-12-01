@@ -29,6 +29,8 @@ namespace Spin.exe
         public const float FlickSampleWindow = 0.1f;
         /// <summary> Speed tiers for *Game Feel* (particles, sound, shake, etc). Fraction of bearing cap.</summary>
         public const float TierMedium = 0.25f, TierFast = 0.55f, TierUltra = 0.85f;
+        /// <summary>Drag speed (pixels per second) that counts as a perfect flick.</summary>
+        public const float FlickFullSpeed = 2500f / 0.8f;
 
 
         // --- BEARING (max RPM cap) ---

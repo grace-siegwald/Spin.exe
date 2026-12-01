@@ -18,6 +18,8 @@ namespace Spin.exe
         public bool IsGrabbed { get; private set; }
         /// <summary>How fast the mouse moved over the last FlickSampleWindow seconds, pixels per second.</summary>
         public float DragSpeed { get; private set; }
+        /// <summary>How strong the last flick was, from 0 to 1.</summary>
+        public float LastFlickStrength { get; private set; }
 
         public FlickController(Game game, Spinner spinner, MouseController mouseController) : base(game)
         {
@@ -47,7 +49,7 @@ namespace Spin.exe
             if (mouse.LeftReleased && IsGrabbed)
             {
                 IsGrabbed = false;
-
+                Flick();
             }
 
             base.Update(gameTime);
@@ -73,6 +75,14 @@ namespace Spin.exe
             {
                 DragSpeed = 0;
             }
+        }
+
+        /// <summary>Turns the drag speed at release into RPM.</summary>
+        private void Flick()
+        {
+            float strength = MathHelper.Clamp(DragSpeed / FlickFullSpeed, 0f, 1f); // clamps drag speed between 0 and 1
+            spinner.AddRpm(FlickMaxBoost *  strength);
+            LastFlickStrength = strength;
         }
 
         private bool IsOverSpinner(Vector2 point)
