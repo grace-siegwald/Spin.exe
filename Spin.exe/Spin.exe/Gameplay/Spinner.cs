@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using System;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGameLibrary.Sprite;
 using static Spin.exe.Balance;
@@ -25,6 +26,13 @@ namespace Spin.exe
         /// <summary>Distance from the bearing to the tip of an arm.</summary>
         public float Radius => this.SpriteTexture.Width / 2f * Scale;
 
+        // ------ Rotation Stuff ------
+        /// <summary>Total full revolutions since the beginning of the game.</summary>
+        public long Rotations { get; private set; }
+        /// <summary>Announced for every full revolution.</summary>
+        public event Action RotationCompleted;
+        /// <summary>Degrees rotated since the last full rotation was counted.</summary>
+        private float degreesSinceLastRotation;
 
         // ------ Component Values (Material, Bearing, Arms) ------
         /// <summary>Index into Balance.MaterialTau.</summary>
@@ -60,6 +68,7 @@ namespace Spin.exe
             ///     1. Apply friction
             ///     2. Clamp to the bearing's max RPM
             ///     3. Apply force (Turn RPM into rotation)
+            ///     4. Count the rotation
 
             // -- Apply Friction --
             Rpm += (Push - Rpm / Tau - Friction) * deltaTime; // friction formula
@@ -68,6 +77,16 @@ namespace Spin.exe
             // -- Turn Rpm into Rotation --
             float degreesThisFrame = Rpm*  DegreesPerSecond * deltaTime; // get the number of degrees we've moved this frame
             Rotate = (Rotate + degreesThisFrame) % 360f; // apply the rotation, keep angle between 0 and 360
+
+            // -- Count full rotations -- 
+            degreesSinceLastRotation += degreesThisFrame;
+            while (degreesSinceLastRotation >= 360f) // when we've DONE a full rotaiotn or are OVER a full rotation (when it's going very fast)
+            {
+                // subtracing 360 instead of reseting to 0; we only do this every frame and it could be going over 360 per frame, don't want to loose track of those degrees
+                degreesSinceLastRotation -= 360f; // reset, leaving leftover if going very fast
+                Rotations++; // add a rotation
+                RotationCompleted?.Invoke(); // ? = do nothing if no one is listening 
+            }
 
             base.Update(gameTime); // always last, builds the rectangle that Draw() uses
         }
