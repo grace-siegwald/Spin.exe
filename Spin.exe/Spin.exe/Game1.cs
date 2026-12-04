@@ -20,6 +20,7 @@ namespace Spin.exe
         private SpriteBatch _spriteBatch;
         private SpriteFont _uiFont;
         private Spinner _spinner;
+        private Wallet _wallet;
         private MouseController _mouse;
         private FlickController _flick;
 
@@ -41,6 +42,9 @@ namespace Spin.exe
             _flick = new FlickController(this, _spinner, _mouse);
             Components.Add(_flick);
             Components.Add(_spinner);
+            _wallet = new Wallet();
+            // TEMP
+            _spinner.RotationCompleted += () => _wallet.Add(Balance.BitsPerRotation(0));
         }
 
         protected override void Initialize()
@@ -72,9 +76,9 @@ namespace Spin.exe
             // -- Sprite Batch -- 
             _spriteBatch.Begin();
             _spinner.Draw(_spriteBatch); // draw the spinner
-            
+
             // debug
-            _spriteBatch.DrawString(_uiFont, "Bits: 0", new Vector2(16, 16), ColorPalette.Ink); // draw the currency TEMP
+            _spriteBatch.DrawString(_uiFont, $"Bits: {_wallet.Bits:N0}", new Vector2(16, 16), ColorPalette.Ink);
             _spriteBatch.DrawString(_uiFont, $"RPM: {_spinner.Rpm:0.0}", new Vector2(16, 48), ColorPalette.Ink);
             _spriteBatch.DrawString(_uiFont, $"IsGrabbed: {_flick.IsGrabbed}", new Vector2(16, 80), ColorPalette.Ink);
             _spriteBatch.DrawString(_uiFont, $"DragSpeed: {_flick.DragSpeed:0} px/s", new Vector2(16, 112), ColorPalette.Ink);
