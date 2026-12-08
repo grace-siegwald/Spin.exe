@@ -22,6 +22,7 @@ namespace Spin.exe
         private Spinner _spinner;
         private Wallet _wallet;
         private IPayout _payout;
+        private ArmsPayout _arms;
         private MouseController _mouse;
         private FlickController _flick;
 
@@ -44,7 +45,8 @@ namespace Spin.exe
             Components.Add(_flick);
             Components.Add(_spinner);
             _wallet = new Wallet();
-            _payout = new BasePayout();
+            _arms = new ArmsPayout(new BasePayout()); // base payout is the "inner", it's wrapped by the Arms payout
+            _payout = _arms;
             _spinner.RotationCompleted += () => _wallet.Add(_payout.BitsPerRotation()); // hook it up to the event, change dynamically with decorated payout
         }
 
@@ -64,8 +66,12 @@ namespace Spin.exe
         {
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
-            
 
+            if (Services.GetService<IInputHandler>().WasKeyPressed(Keys.L)) // TEMP
+            {
+                _arms.LevelUp();
+            }
+                
 
             base.Update(gameTime);
         }
@@ -84,6 +90,8 @@ namespace Spin.exe
             _spriteBatch.DrawString(_uiFont, $"IsGrabbed: {_flick.IsGrabbed}", new Vector2(16, 80), ColorPalette.Ink);
             _spriteBatch.DrawString(_uiFont, $"DragSpeed: {_flick.DragSpeed:0} px/s", new Vector2(16, 112), ColorPalette.Ink);
             _spriteBatch.DrawString(_uiFont, $"Flick: {_flick.LastFlickStrength:P0}", new Vector2(16, 144), ColorPalette.Ink);
+            _spriteBatch.DrawString(_uiFont, $"Arms Lv {_arms.Level}  //  {_payout.BitsPerRotation()} Bits/spin  //  {_arms.VisibleArms} arms",
+                        new Vector2(16, 208), ColorPalette.Ink);
             _spriteBatch.End();
 
             base.Draw(gameTime);

@@ -1,0 +1,42 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Spin.exe
+{
+    /// <summary>
+    /// The Arms upgrade's effect: multiplies the wrapped payout by Balance.BitsPerRotation(Level).
+    /// </summary>
+    public class ArmsPayout : PayoutDecorator
+    {
+        /// <summary>Current Arms level</summary>
+        public int Level { get; private set; }
+
+        /// <summary>True when there are no more Arms levels to buy.</summary>
+        public bool IsMaxed => Level >= Balance.ArmsMaxLevel;
+
+        /// <summary>How many arms the spinner should show.</summary>
+        public int VisibleArms => Balance.VisibleArms(Level);
+
+        public ArmsPayout(IPayout inner, int startLevel = 0) : base(inner)
+        {
+            Level = Math.Clamp(startLevel, 0, Balance.ArmsMaxLevel);
+        }
+
+        public override long BitsPerRotation() //override, where we set the payout amount based on level (number of arms)
+        {
+            // this is what makes it a decorator! Multiplying inner by the current level's bits per rotation.
+            return inner.BitsPerRotation() * Balance.BitsPerRotation(Level);
+        }
+
+        /// <summary>Raises Arms level by one. Return false if it's already maxed.</summary>
+        public bool LevelUp()
+        {
+            if (IsMaxed) return false;
+            Level++;
+            return true;
+        }
+    }
+}

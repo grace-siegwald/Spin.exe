@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Spin.exe.Economy
+namespace Spin.exe
 {
     /// <summary>
     /// Base class for every payout decorator. Wraps another IPayout.
