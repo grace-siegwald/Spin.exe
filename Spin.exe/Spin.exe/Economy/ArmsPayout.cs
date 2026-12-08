@@ -8,6 +8,7 @@ namespace Spin.exe
 {
     /// <summary>
     /// The Arms upgrade's effect: multiplies the wrapped payout by Balance.BitsPerRotation(Level).
+    /// This is 'what' the upgrade does, see ArmsUpgrade for everything about 'buying' it.
     /// </summary>
     public class ArmsPayout : PayoutDecorator
     {
