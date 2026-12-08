@@ -9,11 +9,6 @@ namespace Spin.exe
     {
         // --- Window Name ---
         private string windowName = "Spin.exe";
-        
-        // --- Window Resolution ---
-        private int windowWidth = 1280;
-        private int windowHeight = 720;
-        private Vector2 windowMiddle => new Vector2(windowWidth / 2f, windowHeight / 2f);
 
         // -- XNA Stuff ---
         private GraphicsDeviceManager _graphics;
@@ -26,8 +21,8 @@ namespace Spin.exe
         private ArmsUpgrade _armsUpgrade;
         private MouseController _mouse;
         private FlickController _flick;
-        private UpgradeButton _armsButton;
         private Texture2D _pixel;
+        private ShopWindow _shop;
 
         public Game1() 
         {
@@ -36,24 +31,31 @@ namespace Spin.exe
             IsMouseVisible = true;
 
             Window.Title = windowName;
-            _graphics.PreferredBackBufferWidth = windowWidth;
-            _graphics.PreferredBackBufferHeight = windowHeight;
+            _graphics.PreferredBackBufferWidth = Layout.ScreenWidth;
+            _graphics.PreferredBackBufferHeight = Layout.ScreenHeight;
 
-            // -- Game Components --
+            // -- Game Components (update order = add order) --
             Components.Add(new InputHandler(this));
             _mouse = new MouseController(this);
             Components.Add(_mouse);
-            _spinner = new Spinner(this, windowMiddle, "TempSpinner");
+
+            // -- Economy (the shop needs these) --
+            _wallet = new Wallet();
+            _arms = new ArmsPayout(new BasePayout()); // base payout is the "inner", wrapped by the Arms payout
+            _payout = _arms;
+            _armsUpgrade = new ArmsUpgrade(_arms);
+
+            // -- UI before gameplay, so it can claim clicks first --
+            _shop = new ShopWindow(this, _mouse, _wallet);
+            _shop.Add(_armsUpgrade);
+            Components.Add(_shop);
+
+            // -- Gameplay --
+            _spinner = new Spinner(this, Layout.SpinnerCenter, "TempSpinner");
             _flick = new FlickController(this, _spinner, _mouse);
             Components.Add(_flick);
             Components.Add(_spinner);
-            _wallet = new Wallet();
-            _arms = new ArmsPayout(new BasePayout()); // base payout is the "inner", it's wrapped by the Arms payout
-            _payout = _arms;
-            _armsUpgrade = new ArmsUpgrade(_arms);
-            _spinner.RotationCompleted += () => _wallet.Add(_payout.BitsPerRotation()); // hook it up to the event, change dynamically with decorated payout
-
-            _armsButton = new UpgradeButton(_armsUpgrade, new Rectangle(windowWidth - 360, windowHeight - 76, 340, 52));
+            _spinner.RotationCompleted += () => _wallet.Add(_payout.BitsPerRotation());
         }
 
         protected override void Initialize()
@@ -75,8 +77,6 @@ namespace Spin.exe
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
             base.Update(gameTime);
-
-            _armsButton.Update(_mouse, _wallet);
         }
 
         protected override void Draw(GameTime gameTime)
@@ -97,7 +97,7 @@ namespace Spin.exe
             string next = _armsUpgrade.IsMaxed ? "MAX" : $"next {_armsUpgrade.NextCost:N0} Bits";
             _spriteBatch.DrawString(_uiFont, $"Arms Lv {_armsUpgrade.Level}  //  {next}", new Vector2(16, 240), ColorPalette.Ink);
 
-            _armsButton.Draw(_spriteBatch, _uiFont, _pixel);
+            _shop.Draw(_spriteBatch, _uiFont, _pixel);
 
             _spriteBatch.End();
 

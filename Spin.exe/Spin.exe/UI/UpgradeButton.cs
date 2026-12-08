@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Spin.exe
 {
     /// <summary>
-    /// A Windows 95-style button that buys one level of an upgrade.
+    /// Button that buys one level of an upgrade.
     /// A click counts on release, like a real button: press on it, let go on it.
     /// </summary>
     public class UpgradeButton
@@ -12,31 +12,34 @@ namespace Spin.exe
         /// <summary>Thickness of the 3D edge, in pixels. A look setting, not a balance number.</summary>
         private const int BevelSize = 2;
 
-        private readonly IUpgrade upgrade;
+        private readonly IShopItem item;
         public Rectangle Bounds { get; set; }
 
         private bool pressedOnButton; // the click started on this button
         private bool showPressed; // draw it pushed in this frame
         private bool canBuy; // affordable and not maxed this frame
 
-        public UpgradeButton(IUpgrade upgrade, Rectangle bounds)
+        public UpgradeButton(IShopItem item, Rectangle bounds)
         {
-            this.upgrade = upgrade;
+            this.item = item;
             Bounds = bounds;
         }
 
         public void Update(MouseController mouse, Wallet wallet)
         {
-            canBuy = upgrade.CanBuy(wallet);
+            canBuy = item.CanBuy(wallet);
             bool mouseOver = Bounds.Contains(mouse.Position);
 
-            if (mouse.LeftPressed && mouseOver && canBuy)
-                pressedOnButton = true;
+            if (mouse.LeftPressed && mouseOver && !mouse.ClickUsed)
+            {
+                mouse.UseClick(); // even an unavailabile button eats the click
+                pressedOnButton = canBuy;
+            }
 
             if (mouse.LeftReleased)
             {
                 if (pressedOnButton && mouseOver)
-                    upgrade.TryBuy(wallet);
+                    item.TryBuy(wallet);
                 pressedOnButton = false;
             }
 
@@ -55,10 +58,8 @@ namespace Spin.exe
             spritebatch.Draw(pixel, new Rectangle(Bounds.X, Bounds.Bottom - BevelSize, Bounds.Width, BevelSize), bottomRight); // bottom
             spritebatch.Draw(pixel, new Rectangle(Bounds.Right - BevelSize, Bounds.Y, BevelSize, Bounds.Height), bottomRight); // right
 
-            // -- Label, centered --
-            string label = upgrade.IsMaxed
-                ? $"{upgrade.Name} MAX"
-                : $"Buy {upgrade.Name} Lv {upgrade.Level + 1} - {upgrade.NextCost:N0} Bits";
+            // -- Label --
+            string label = item.Label;
 
             Vector2 size = font.MeasureString(label);
             Vector2 position = new Vector2(Bounds.Center.X - size.X / 2f, Bounds.Center.Y - size.Y / 2f);

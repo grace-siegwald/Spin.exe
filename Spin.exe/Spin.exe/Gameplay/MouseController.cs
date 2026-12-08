@@ -19,6 +19,16 @@ namespace Spin.exe
             base.Initialize();
         }
 
+        public override void Update(GameTime gameTime)
+        {
+            ClickUsed = false; // new frame: nobody has claimed the click yet
+            base.Update(gameTime);
+        }
+
+        /// <summary>True once some UI has claimed this frame's click. Gameplay should ignore the click then.</summary>
+        public bool ClickUsed { get; private set; }
+        /// <summary>Call from UI that handled the click, so it doesn't also reach the spinner.</summary>
+        public void UseClick() => ClickUsed = true;
         /// <summary>The mouse's current position.</summary>
         public Vector2 Position => input.MouseState.Position.ToVector2();
         /// <summary>True on the frame left-click goes down.</summary>

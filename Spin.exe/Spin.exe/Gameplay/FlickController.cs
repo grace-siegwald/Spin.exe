@@ -32,7 +32,7 @@ namespace Spin.exe
             float currentTime = (float)gameTime.TotalGameTime.TotalSeconds; // current game time in seconds
             
             // -- Grab -- 
-            if (mouse.LeftPressed && Game.IsActive && IsOverSpinner(mouse.Position))
+            if (mouse.LeftPressed && !mouse.ClickUsed && Game.IsActive && IsOverSpinner(mouse.Position))
             {
                 IsGrabbed = true;
                 samples.Clear();
