@@ -21,6 +21,7 @@ namespace Spin.exe
         private SpriteFont _uiFont;
         private Spinner _spinner;
         private Wallet _wallet;
+        private IPayout _payout;
         private MouseController _mouse;
         private FlickController _flick;
 
@@ -43,8 +44,8 @@ namespace Spin.exe
             Components.Add(_flick);
             Components.Add(_spinner);
             _wallet = new Wallet();
-            // TEMP
-            _spinner.RotationCompleted += () => _wallet.Add(Balance.BitsPerRotation(0));
+            _payout = new BasePayout();
+            _spinner.RotationCompleted += () => _wallet.Add(_payout.BitsPerRotation()); // hook it up to the event, change dynamically with decorated payout
         }
 
         protected override void Initialize()
