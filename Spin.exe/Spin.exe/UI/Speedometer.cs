@@ -20,6 +20,9 @@ namespace Spin.exe
         private const float NeedleLength = 0.32f; // fraction of the dial's width
         private const int NeedleThickness = 3;
 
+        private const float TagOffset = 0.25f; 
+        private const int TagPadding = 8;
+
         private readonly Spinner spinner;
         private Texture2D dial;
 
@@ -37,11 +40,12 @@ namespace Spin.exe
         {
             Rectangle box = Layout.Speedometer;
             spriteBatch.Draw(dial, box, Color.White); // square box, so it scales evenly
+            Vector2 hub = box.Center.ToVector2();
+            DrawTierTag(spriteBatch, font, pixel, hub, box.Height);
 
             // -- Needle: 0 RPM at the start of the arc, MaxRpm at the end --
             float fraction = MathHelper.Clamp(spinner.Rpm / spinner.MaxRpm, 0f, 1f);
             float angle = MathHelper.ToRadians(ArcStartDegrees + ArcSweepDegrees * fraction);
-            Vector2 hub = box.Center.ToVector2();
             Vector2 needleSize = new Vector2(box.Width * NeedleLength, NeedleThickness);
 
             // The 1x1 pixel stretched into a bar; origin (0, 0.5) = pivot at its left end, middle
@@ -60,5 +64,30 @@ namespace Spin.exe
             float width = font.MeasureString(text).X;
             spriteBatch.DrawString(font, text, new Vector2((int)(centerX - width / 2f), y), color); // whole pixels
         }
+
+        /// <summary>A small coloured tag with the tier name, under the hub.</summary>
+        private void DrawTierTag(SpriteBatch spriteBatch, SpriteFont font, Texture2D pixel, Vector2 hub, int dialHeight)
+        {
+            SpeedTier tier = spinner.Tier;
+            string text = SpeedTiers.Name(tier);
+            Vector2 size = font.MeasureString(text);
+
+            Rectangle tag = new Rectangle(
+                (int)(hub.X - size.X / 2f) - TagPadding,
+                (int)(hub.Y + dialHeight * TagOffset - size.Y / 2f),
+                (int)size.X + TagPadding * 2,
+                (int)size.Y);
+
+            (Color fill, Color ink) = TagColors(tier);
+            spriteBatch.Draw(pixel, tag, fill);
+            spriteBatch.DrawString(font, text, new Vector2(tag.X + TagPadding, tag.Y), ink);
+        }
+
+        private static (Color Fill, Color Ink) TagColors(SpeedTier tier) => tier switch
+        {
+            SpeedTier.Fast => (ColorPalette.Peach, ColorPalette.Ink),    // DESIGN.md: Peach = Fast tier highlight
+            SpeedTier.Ultra => (ColorPalette.RoseInk, Color.White),       // the loudest one
+            _ => (ColorPalette.Sage, ColorPalette.TierInk), // Slow and Medium
+        };
     }
 }
