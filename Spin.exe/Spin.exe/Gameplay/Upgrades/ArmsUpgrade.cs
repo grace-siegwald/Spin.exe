@@ -23,9 +23,9 @@ namespace Spin.exe
         public int Level => arms.Level;
         public bool IsMaxed => arms.IsMaxed;
         public string Label => IsMaxed
-            ? $"{Name} MAX"
-            : $"Buy {Name} Lv {Level + 1} - {NextCost:N0} Bits";
-        
+            ? $"{Name}: Lv {Level} (MAX)"
+            : $"{Name}: Lv {Level + 1} - {NextCost:N0} Bits";
+
         // ArmsCost[i] is the price to go from level i to i + 1
         public long NextCost
         {

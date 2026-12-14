@@ -28,7 +28,7 @@ namespace Spin.exe
 
 
         // --- SpinShop.exe (right side) ---
-        public const int ShopWidth = 400;
+        public const int ShopWidth = 440;
         public const int ShopTitleBarHeight = 28;
         public static readonly Rectangle ShopWindow = new Rectangle(
             ScreenWidth - Margin - ShopWidth, // x = 856
@@ -63,7 +63,7 @@ namespace Spin.exe
 
         // --- Desk slots (bottom row of the desk) ---
         public const int SlotSize = 120;
-        public const int SlotGap = 12;
+        public const int SlotGap = 11;
         public static readonly int SlotRowY = Desk.Bottom - SlotSize; // 544
         /// <summary>The i-th blower slot, counting from 0. Balance.SlotsMax of them fit.</summary>
         public static Rectangle DeskSlot(int index) => new Rectangle(

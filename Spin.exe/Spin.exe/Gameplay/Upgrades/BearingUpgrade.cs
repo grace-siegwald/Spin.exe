@@ -21,7 +21,9 @@ namespace Spin.exe
         public string Name => "Bearing";
         public int Level => spinner.BearingLevel;
         public bool IsMaxed => spinner.IsBearingMaxed;
-        public string Label => IsMaxed ? $"{Name} MAX" : $"Buy {Name} Lv {Level + 1} - {NextCost:N0} Bits";
+        public string Label => IsMaxed 
+            ? $"{Name}: {Balance.BearingNames[Level]} (MAX)"
+            : $"{Name}: {Balance.BearingNames[Level + 1]} - {NextCost:N0} Bits";
 
         public long NextCost => IsMaxed ? 0 : Balance.BearingCost[Level + 1];
 

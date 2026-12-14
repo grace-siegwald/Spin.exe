@@ -35,8 +35,8 @@ namespace Spin.exe
 
         // --- BEARING (max RPM cap) ---
         public static readonly string[] BearingNames =
-            { "Plastic Bushing", "Steel 608", "ABEC-3", "ABEC-5", "ABEC-7", "ABEC-9",
-              "Hybrid Ceramic", "Full Ceramic", "Mag-Lev", "Superconductor", "Zero-Point" };
+            { "Plastic", "Steel", "ABEC-v1", "ABEC-v2", "ABEC-v3", "ABEC-v4",
+              "Hybrid Ceramic", "Full Ceramic", "Mag-Lev", "V-Conductor", "Zero-Point" };
         public static readonly float[] BearingMaxRpm =
             { 60, 100, 170, 280, 460, 780, 1300, 2150, 3600, 6000, 10000 };
         public static readonly long[] BearingCost = // cost in Bits to BUY level i
@@ -47,7 +47,7 @@ namespace Spin.exe
         // Tau = a material's coast time, in seconds. Higher = spins longer between flicks.
         // Heavier materials coast longer
         public static readonly string[] MaterialNames =
-            { "Jelly Plastic", "Frosted Acrylic", "Aluminum", "Brass", "Chrome", "Tungsten", "Holo-Tungsten" };
+            { "Plastic", "Acrylic", "Aluminum", "Brass", "Chrome", "Tungsten", "Tungsten-X" };
         public static readonly float[] MaterialTau = { 4, 6, 8, 11, 15, 20, 27 };
         public static readonly long[] MaterialCost = { 0, 220, 1200, 13000, 31000, 63000, 460000 };
 

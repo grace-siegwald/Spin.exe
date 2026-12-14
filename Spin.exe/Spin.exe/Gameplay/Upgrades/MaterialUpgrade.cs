@@ -21,7 +21,9 @@ namespace Spin.exe
         public string Name => "Material";
         public int Level => spinner.MaterialLevel;
         public bool IsMaxed => spinner.IsMaterialMaxed;
-        public string Label => IsMaxed ? $"{Name} MAX" : $"Buy {Name} Lv {Level + 1} - {NextCost:N0} Bits";
+        public string Label => IsMaxed 
+            ? $"{Name}: {Balance.MaterialNames[Level]} (MAX)"
+            : $"{Name}: {Balance.MaterialNames[Level + 1]} - {NextCost:N0} Bits";
 
         public long NextCost => IsMaxed ? 0 : Balance.MaterialCost[Level + 1];
         

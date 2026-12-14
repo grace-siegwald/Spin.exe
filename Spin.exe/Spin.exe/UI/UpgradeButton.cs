@@ -62,6 +62,9 @@ namespace Spin.exe
             string label = item.Label;
 
             Vector2 size = font.MeasureString(label);
+            if (size.X > Bounds.Width - 16)
+                System.Diagnostics.Debug.WriteLine($"Shop label too wide: \"{label}\" ({size.X:0}px of {Bounds.Width - 16}px)");
+
             Vector2 position = new Vector2(Bounds.Center.X - size.X / 2f, Bounds.Center.Y - size.Y / 2f);
             if (showPressed) position += Vector2.One; // Windows 95 nudged the text when pressed
             position = new Vector2((int)position.X, (int)position.Y); // whole pixels keep the pixel font sharp
