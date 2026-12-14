@@ -20,6 +20,7 @@ namespace Spin.exe
         private ArmsPayout _arms;
         private ArmsUpgrade _armsUpgrade;
         private BearingUpgrade _bearingUpgrade;
+        private MaterialUpgrade _materialUpgrade;
         private MouseController _mouse;
         private FlickController _flick;
         private Texture2D _pixel;
@@ -47,10 +48,12 @@ namespace Spin.exe
             _payout = _arms;
             _armsUpgrade = new ArmsUpgrade(_arms);
             _bearingUpgrade = new BearingUpgrade(_spinner);
+            _materialUpgrade = new MaterialUpgrade(_spinner);
 
             // -- UI before gameplay, so it can claim clicks first --
             _shop = new ShopWindow(this, _mouse, _wallet);
             _shop.Add(_bearingUpgrade);
+            _shop.Add(_materialUpgrade);
             _shop.Add(_armsUpgrade);
             Components.Add(_shop);
 
