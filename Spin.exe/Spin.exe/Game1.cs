@@ -10,10 +10,10 @@ namespace Spin.exe
         // --- Window Name ---
         private string windowName = "Spin.exe";
 
-        // -- XNA Stuff ---
+        // -- Fields ---
         private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
-        private SpriteFont _uiFont;
+        private SpriteFont _smallFont;
         private Spinner _spinner;
         private Wallet _wallet;
         private IPayout _payout;
@@ -28,6 +28,11 @@ namespace Spin.exe
         private ShopWindow _shop;
         private Desk _desk;
         private DeskView _deskView;
+        private SpriteFont _bigFont;
+        private IncomeMeter _income;
+        private Hud _hud;
+        private bool _showDebug;
+        private KeyboardState _previousKeys;
 
         public Game1() 
         {
@@ -49,6 +54,8 @@ namespace Spin.exe
             _desk = new Desk(this, _spinner);
             _deskView = new DeskView(_desk);
             _wallet = new Wallet();
+            _income = new IncomeMeter();
+            _hud = new Hud(_wallet, _income);
             _arms = new ArmsPayout(new BasePayout()); // base payout is the "inner", wrapped by the Arms payout
             _payout = _arms;
             _armsUpgrade = new ArmsUpgrade(_arms);
@@ -75,7 +82,13 @@ namespace Spin.exe
             Components.Add(_flick);
             Components.Add(_desk);
             Components.Add(_spinner);
-            _spinner.RotationCompleted += () => _wallet.Add(_payout.BitsPerRotation());
+            _spinner.RotationCompleted += () =>
+            {
+                long  bits = _payout.BitsPerRotation();
+                _wallet.Add(bits);
+                _income.Record(bits);
+            };
+                
         }
 
         protected override void Initialize()
@@ -86,7 +99,8 @@ namespace Spin.exe
         protected override void LoadContent()
         {
             _spriteBatch = new SpriteBatch(GraphicsDevice);
-            _uiFont = this.Content.Load<SpriteFont>("Fonts/W95FA");
+            _smallFont = Content.Load<SpriteFont>("Fonts/W95FA");
+            _bigFont = Content.Load<SpriteFont>("Fonts/W95FA_Large");
             _deskView.LoadContent(Content);
             _pixel = new Texture2D(GraphicsDevice, 1, 1);
             _pixel.SetData(new[] { Color.White });
@@ -97,6 +111,14 @@ namespace Spin.exe
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
             base.Update(gameTime);
+
+            _income.Update(gameTime.TotalGameTime.TotalSeconds);
+
+            // -- ` key toggles the debug overlay (press, not hold) --
+            KeyboardState keys = Keyboard.GetState();
+            if (keys.IsKeyDown(Keys.OemTilde) && _previousKeys.IsKeyUp(Keys.OemTilde))
+                _showDebug = !_showDebug;
+            _previousKeys = keys;
         }
 
         protected override void Draw(GameTime gameTime)
@@ -106,24 +128,37 @@ namespace Spin.exe
             // -- ONE Sprite Batch -- 
             _spriteBatch.Begin();
 
-            _deskView.Draw(_spriteBatch, _pixel, (float)gameTime.TotalGameTime.TotalSeconds); // draw the desk slots
-            _spinner.Draw(_spriteBatch); // draw the spinner
-
-            // debug
-            _spriteBatch.DrawString(_uiFont, $"Bits: {_wallet.Bits:N0}", new Vector2(16, 16), ColorPalette.Ink);
-            _spriteBatch.DrawString(_uiFont, $"RPM: {_spinner.Rpm:0.0}", new Vector2(16, 48), ColorPalette.Ink);
-            _spriteBatch.DrawString(_uiFont, $"IsGrabbed: {_flick.IsGrabbed}", new Vector2(16, 80), ColorPalette.Ink);
-            _spriteBatch.DrawString(_uiFont, $"DragSpeed: {_flick.DragSpeed:0} px/s", new Vector2(16, 112), ColorPalette.Ink);
-            _spriteBatch.DrawString(_uiFont, $"Flick: {_flick.LastFlickStrength:P0}", new Vector2(16, 144), ColorPalette.Ink);
-
-            string next = _armsUpgrade.IsMaxed ? "MAX" : $"next {_armsUpgrade.NextCost:N0} Bits";
-            _spriteBatch.DrawString(_uiFont, $"Arms Lv {_armsUpgrade.Level}  //  {next}", new Vector2(16, 240), ColorPalette.Ink);
-
-            _shop.Draw(_spriteBatch, _uiFont, _pixel);
+            _deskView.Draw(_spriteBatch, _pixel, (float)gameTime.TotalGameTime.TotalSeconds);
+            _spinner.Draw(_spriteBatch);
+            _hud.Draw(_spriteBatch, _bigFont, _smallFont, _pixel);
+            _shop.Draw(_spriteBatch, _smallFont, _pixel);
+            if (_showDebug)
+                DrawDebug();
 
             _spriteBatch.End();
 
             base.Draw(gameTime);
+        }
+
+        /// <summary>Developer info, toggled with the ` key. Not part of the game's UI.</summary>
+        private void DrawDebug()
+        {
+            string[] lines =
+            {
+                $"RPM: {_spinner.Rpm:0.0} / {_spinner.MaxRpm:N0}",
+                $"Push: {_desk.TotalPush:0}",
+                $"IsGrabbed: {_flick.IsGrabbed}",
+                $"DragSpeed: {_flick.DragSpeed:0} px/s",
+                $"Flick: {_flick.LastFlickStrength:P0}",
+            };
+
+            Vector2 position = new Vector2(Layout.Speedometer.Right + 16, Layout.Desk.Y);
+            int lineHeight = _smallFont.LineSpacing;
+            Rectangle backing = new Rectangle((int)position.X - 6, (int)position.Y - 4, 300, lines.Length * lineHeight + 8);
+            _spriteBatch.Draw(_pixel, backing, ColorPalette.Panel * 0.9f); // readable over the spinner
+
+            for (int i = 0; i < lines.Length; i++)
+                _spriteBatch.DrawString(_smallFont, lines[i], position + new Vector2(0, i * lineHeight), ColorPalette.Ink);
         }
     }
 }

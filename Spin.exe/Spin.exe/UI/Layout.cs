@@ -59,7 +59,7 @@ namespace Spin.exe
 
 
         // --- HUD and speedometer (top left of the desk) ---
-        public static readonly Rectangle Hud = new Rectangle(Desk.X, Desk.Y, 320, 80);
+        public static readonly Rectangle Hud = new Rectangle(Desk.X, Desk.Y, 320, 96);
         public static readonly Rectangle Speedometer = new Rectangle(Desk.X, Hud.Bottom + Gap, 220, 220);
         /// <summary>RPM number and bearing cap, under the dial.</summary>
         public static readonly Rectangle SpeedReadout =

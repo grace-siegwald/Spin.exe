@@ -33,6 +33,8 @@ namespace Spin.exe
         public const float FlickFullSpeed = 3000f / 0.8f;
         /// <summary>Extra pixels around the spinner that still count as grabbing it.</summary>
         public const float GrabPadding = 30f;
+        /// <summary>Seconds of recent income the HUD's "Bits per second" averages over.</summary>
+        public const float IncomeWindow = 5f;
 
 
         // --- BEARING (max RPM cap) ---

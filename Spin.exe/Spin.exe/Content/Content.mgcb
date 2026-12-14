@@ -73,6 +73,14 @@
 /processorParam:Version=3.8.5.1
 /build:Fonts/Arial.spritefont
 
+#begin Fonts/W95FA_Large.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/processorParam:Version=3.8.5.1
+/build:Fonts/W95FA_Large.spritefont
+
 #begin Fonts/W95FA.spritefont
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor
