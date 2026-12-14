@@ -29,21 +29,27 @@ namespace Spin.exe
         // --- SpinShop.exe (right side) ---
         public const int ShopWidth = 440;
         public const int ShopTitleBarHeight = 28;
+        public const int ShopPadding = 10; // space between the frame and the content
+        public const int ShopHeaderHeight = 28; // a group label like "Upgrades"
+        public const int ShopRowHeight = 48;
+        public const int ShopRowGap = 6;
         public static readonly Rectangle ShopWindow = new Rectangle(
             ScreenWidth - Margin - ShopWidth, // x = 856
             Margin, // y = 24
             ShopWidth,
             Taskbar.Y - Gap - Margin); // height = 640
-
-        public const int ShopRowHeight = 48;
-        public const int ShopRowGap = 6;
-        /// <summary>The i-th button row inside the shop, counting from 0.</summary>
-        public static Rectangle ShopRow(int index) => new Rectangle(
-            ShopWindow.X + 10,
-            ShopWindow.Y + ShopTitleBarHeight + 10 + index * (ShopRowHeight + ShopRowGap),
-            ShopWindow.Width - 20,
-            ShopRowHeight);
-
+        /// <summary>The "strip" thingy across the top.</summary>
+        public static readonly Rectangle ShopTitleBar = new Rectangle(
+            ShopWindow.X + Bevel.Size + 1,
+            ShopWindow.Y + Bevel.Size + 1,
+            ShopWindow.Width - (Bevel.Size + 1) * 2,
+            ShopTitleBarHeight);
+        /// <summary>Where headers and rows go: inside the frame, under the title bar.</summary>
+        public static readonly Rectangle ShopContent = new Rectangle(
+            ShopWindow.X + ShopPadding,
+            ShopTitleBar.Bottom + ShopPadding,
+            ShopWindow.Width - ShopPadding * 2,
+            ShopWindow.Bottom - ShopTitleBar.Bottom - ShopPadding * 2);
 
         // --- Desk (everything left of the shop) ---
         public static readonly Rectangle Desk = new Rectangle(

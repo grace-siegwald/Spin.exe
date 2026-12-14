@@ -58,10 +58,12 @@ namespace Spin.exe
 
             // -- UI before gameplay, so it can claim clicks first --
             _shop = new ShopWindow(this, _mouse, _wallet);
+            _shop.AddHeader("Upgrades");
             _shop.Add(_bearingUpgrade);
             _shop.Add(_materialUpgrade);
             _shop.Add(_armsUpgrade);
             _shop.Add(_slotUpgrade);
+            _shop.AddHeader("Blowers");
             foreach (int model in Balance.ShopBlowerModels)
             {
                 _shop.Add(new BlowerItem(_desk, model));
