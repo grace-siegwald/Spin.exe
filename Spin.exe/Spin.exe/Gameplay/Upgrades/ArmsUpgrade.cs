@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Spin.exe
 {
     /// <summary>
-    /// The Arms line in the shop.
+    /// The Arms line in the shop. Wraps ArmsPayout.
     /// See ArmsPayout for the 'effect' of buying, itself.
     /// </summary>
     public class ArmsUpgrade : IUpgrade

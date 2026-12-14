@@ -19,6 +19,7 @@ namespace Spin.exe
         private IPayout _payout;
         private ArmsPayout _arms;
         private ArmsUpgrade _armsUpgrade;
+        private BearingUpgrade _bearingUpgrade;
         private MouseController _mouse;
         private FlickController _flick;
         private Texture2D _pixel;
@@ -39,19 +40,21 @@ namespace Spin.exe
             _mouse = new MouseController(this);
             Components.Add(_mouse);
 
-            // -- Economy (the shop needs these) --
+            // -- Stuff the shop needs (economy) --
+            _spinner = new Spinner(this, Layout.SpinnerCenter, "TempSpinner");
             _wallet = new Wallet();
             _arms = new ArmsPayout(new BasePayout()); // base payout is the "inner", wrapped by the Arms payout
             _payout = _arms;
             _armsUpgrade = new ArmsUpgrade(_arms);
+            _bearingUpgrade = new BearingUpgrade(_spinner);
 
             // -- UI before gameplay, so it can claim clicks first --
             _shop = new ShopWindow(this, _mouse, _wallet);
+            _shop.Add(_bearingUpgrade);
             _shop.Add(_armsUpgrade);
             Components.Add(_shop);
 
             // -- Gameplay --
-            _spinner = new Spinner(this, Layout.SpinnerCenter, "TempSpinner");
             _flick = new FlickController(this, _spinner, _mouse);
             Components.Add(_flick);
             Components.Add(_spinner);
@@ -60,7 +63,6 @@ namespace Spin.exe
 
         protected override void Initialize()
         {
-            //_spinner.SetLevels(10,0); // TEMP to start with best bearing
             base.Initialize();
         }
 

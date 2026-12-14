@@ -128,7 +128,7 @@ namespace Spin.exe
         public void SetLevels(int bearing, int material)
         {
             BearingLevel = Math.Clamp(bearing, 0, MaxBearingLevel); // clamp betwen zero and max bearing level
-            MaterialLevel = Math.Clamp(material, 0, MaterialLevel); // clamp between zero and max material level
+            MaterialLevel = Math.Clamp(material, 0, MaxMaterialLevel); // clamp between zero and max material level
             Rpm = Math.Min(Rpm, MaxRpm); // so that a lower bearing can't leave the spinner faster than its new cap
         }
     }

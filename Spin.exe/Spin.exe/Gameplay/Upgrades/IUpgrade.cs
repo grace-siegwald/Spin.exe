@@ -6,11 +6,10 @@ using System.Threading.Tasks;
 
 namespace Spin.exe
 {
-    /// <summary>Anything SpinShop.exe can sell in levels</summary>
+    /// <summary>Anything SpinShop.exe can sell in "levels"</summary>
     public interface IUpgrade : IShopItem
     {
         int Level { get; }
         bool IsMaxed { get; }
     }
-
 }
