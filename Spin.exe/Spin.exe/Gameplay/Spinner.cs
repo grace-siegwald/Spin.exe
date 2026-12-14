@@ -36,9 +36,13 @@ namespace Spin.exe
 
         // ------ Component Values (Material, Bearing, Arms) ------
         /// <summary>Index into Balance.MaterialTau.</summary>
-        public int MaterialLevel { get; set; }
+        public int MaterialLevel { get; private set; } // private set, only way to change is LevelUpMaterial() method and SetLevels() method
         /// <summary>Index into Balance.BearingMaxRpm.</summary>
-        public int BearingLevel { get; set; }
+        public int BearingLevel { get; private set; } // private set, only way to change is LevelUpBearing() method and SetLevels() method
+        public static int MaxBearingLevel => BearingMaxRpm.Length - 1;
+        public static int MaxMaterialLevel => MaterialTau.Length - 1;
+        public bool IsBearingMaxed => BearingLevel >= MaxBearingLevel;
+        public bool IsMaterialMaxed => MaterialLevel >= MaxMaterialLevel;
         /// <summary>The fastest this bearing allows, in RPM.</summary>
         public float MaxRpm => BearingMaxRpm[BearingLevel];
         /// <summary>Coast time in seconds.</summary>
@@ -52,12 +56,14 @@ namespace Spin.exe
             this.textureName = textureName;
         }
 
+
         // --- Load Content ---
         protected override void LoadContent()
         {
             SpriteTexture = Game.Content.Load<Texture2D>(textureName);
             base.LoadContent();
         }
+
 
         // --- Update ---
         public override void Update(GameTime gameTime)
@@ -92,11 +98,38 @@ namespace Spin.exe
         }
 
 
+
         // --- Methods ---
         /// <summary>The flick calls this later.</summary>
         public void AddRpm(float amount)
         {
             Rpm = MathHelper.Min(Rpm + amount, MaxRpm); // cap the Rpm of a flick
+        }
+        
+        /// <summary>Levels up the bearing. Return false if it's maxed</summary>
+        public bool LevelUpBearing()
+        {
+            if (IsBearingMaxed) 
+                return false;
+            BearingLevel++;
+            return true;
+        }
+
+        /// <summary>Levels up the material. Return false if it's maxed</summary>
+        public bool LevelUpMaterial()
+        {
+            if (IsMaterialMaxed)
+                return false;
+            MaterialLevel++;
+            return true;
+        }
+
+        /// <summary>Sets both bearing and material levels. Used for save+load and new runs.</summary>
+        public void SetLevels(int bearing, int material)
+        {
+            BearingLevel = Math.Clamp(bearing, 0, MaxBearingLevel); // clamp betwen zero and max bearing level
+            MaterialLevel = Math.Clamp(material, 0, MaterialLevel); // clamp between zero and max material level
+            Rpm = Math.Min(Rpm, MaxRpm); // so that a lower bearing can't leave the spinner faster than its new cap
         }
     }
 }

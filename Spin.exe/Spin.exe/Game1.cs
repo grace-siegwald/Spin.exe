@@ -60,7 +60,7 @@ namespace Spin.exe
 
         protected override void Initialize()
         {
-            //_spinner.BearingLevel = 10; // TEMP
+            //_spinner.SetLevels(10,0); // TEMP to start with best bearing
             base.Initialize();
         }
 
