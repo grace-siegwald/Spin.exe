@@ -46,15 +46,23 @@ namespace Spin.exe
         public void Draw(SpriteBatch spritebatch, SpriteFont font, Texture2D pixel)
         {
             // -- Body and Bevel --
-            if (showPressed)
+            if (!canBuy) 
             {
-                Bevel.Sunken(spritebatch, pixel, Bounds);
+                // Too poor, desk full, or maxed: no bevel so it doesn't look pressable
+                spritebatch.Draw(pixel, Bounds, ColorPalette.ChromeFace);
+                Bevel.Outline(spritebatch, pixel, Bounds, ColorPalette.Slate);
+            }
+            else if (showPressed) 
+            {
+                // if pressed, make it LOOK pressed
+                Bevel.Sunken(spritebatch, pixel, Bounds, ColorPalette.SageTint);
             }
             else
             {
-                Bevel.Raised(spritebatch, pixel, Bounds);
+                // if raised (and afordable), make it LOOK raised
+                Bevel.Raised(spritebatch, pixel, Bounds, ColorPalette.SageTint);
             }
-                
+
             // -- Label --
             string label = item.Label;
 
@@ -66,7 +74,8 @@ namespace Spin.exe
             if (showPressed) position += Vector2.One; // Windows 95 nudged the text when pressed
             position = new Vector2((int)position.X, (int)position.Y); // whole pixels keep the pixel font sharp
 
-            spritebatch.DrawString(font, label, position, canBuy ? ColorPalette.Ink : ColorPalette.MutedInk);
+            Color textColor = canBuy ? ColorPalette.PriceInk : ColorPalette.MutedInk;
+            spritebatch.DrawString(font, label, position, textColor);
         }
     }
 }
