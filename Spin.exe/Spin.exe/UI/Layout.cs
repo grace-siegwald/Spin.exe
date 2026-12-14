@@ -8,8 +8,7 @@ using Microsoft.Xna.Framework;
 namespace Spin.exe
 {
     /// <summary>
-    /// Where everything sits in the game
-    /// These are look numbers, not balance numbers, so they live here instead of Balance.cs.
+    /// Where everything sits in the game.
     /// </summary>
     public static class Layout
     {

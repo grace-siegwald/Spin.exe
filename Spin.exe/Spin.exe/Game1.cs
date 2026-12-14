@@ -27,6 +27,7 @@ namespace Spin.exe
         private Texture2D _pixel;
         private ShopWindow _shop;
         private Desk _desk;
+        private DeskView _deskView;
 
         public Game1() 
         {
@@ -46,6 +47,7 @@ namespace Spin.exe
             // -- Stuff the shop needs (economy and such) --
             _spinner = new Spinner(this, Layout.SpinnerCenter, "TempSpinner");
             _desk = new Desk(this, _spinner);
+            _deskView = new DeskView(_desk);
             _wallet = new Wallet();
             _arms = new ArmsPayout(new BasePayout()); // base payout is the "inner", wrapped by the Arms payout
             _payout = _arms;
@@ -83,6 +85,7 @@ namespace Spin.exe
         {
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             _uiFont = this.Content.Load<SpriteFont>("Fonts/W95FA");
+            _deskView.LoadContent(Content);
             _pixel = new Texture2D(GraphicsDevice, 1, 1);
             _pixel.SetData(new[] { Color.White });
         }
@@ -98,8 +101,10 @@ namespace Spin.exe
         {
             GraphicsDevice.Clear(ColorPalette.Paper);
 
-            // -- Sprite Batch -- 
+            // -- ONE Sprite Batch -- 
             _spriteBatch.Begin();
+
+            _deskView.Draw(_spriteBatch, _pixel, (float)gameTime.TotalGameTime.TotalSeconds); // draw the desk slots
             _spinner.Draw(_spriteBatch); // draw the spinner
 
             // debug
