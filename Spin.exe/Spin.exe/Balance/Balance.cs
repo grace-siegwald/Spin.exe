@@ -31,6 +31,8 @@ namespace Spin.exe
         public const float TierMedium = 0.25f, TierFast = 0.55f, TierUltra = 0.85f;
         /// <summary>Drag speed (pixels per second) that counts as a perfect flick.</summary>
         public const float FlickFullSpeed = 3000f / 0.8f;
+        /// <summary>Extra pixels around the spinner that still count as grabbing it.</summary>
+        public const float GrabPadding = 30f;
 
 
         // --- BEARING (max RPM cap) ---
@@ -97,7 +99,9 @@ namespace Spin.exe
             new Automator { Name = "Turbofan",        Cost = 120000, Push = 111, BurstOn = 2, BurstCycle = 4, Durability = 75 },
         };
 
-        // Desk slots for automators: start with 2, buy up to 6.
+        // Which blowers SpinShop.exe sells. Vertical slice: one per family (fans, leaf blowers, jets).
+        // Final build: 1-8
+        public static readonly int[] ShopBlowerModels = { 0, 3, 6 };
         /// <summary>Starting number of blower slots on the desk.</summary>
         public const int SlotsStart = 2;
         /// <summary>Max number of blower slots on the desk.</summary>

@@ -21,6 +21,7 @@ namespace Spin.exe
         private ArmsUpgrade _armsUpgrade;
         private BearingUpgrade _bearingUpgrade;
         private MaterialUpgrade _materialUpgrade;
+        private SlotUpgrade _slotUpgrade;
         private MouseController _mouse;
         private FlickController _flick;
         private Texture2D _pixel;
@@ -42,26 +43,32 @@ namespace Spin.exe
             _mouse = new MouseController(this);
             Components.Add(_mouse);
 
-            // -- Stuff the shop needs (economy) --
+            // -- Stuff the shop needs (economy and such) --
             _spinner = new Spinner(this, Layout.SpinnerCenter, "TempSpinner");
+            _desk = new Desk(this, _spinner);
             _wallet = new Wallet();
             _arms = new ArmsPayout(new BasePayout()); // base payout is the "inner", wrapped by the Arms payout
             _payout = _arms;
             _armsUpgrade = new ArmsUpgrade(_arms);
             _bearingUpgrade = new BearingUpgrade(_spinner);
             _materialUpgrade = new MaterialUpgrade(_spinner);
+            _slotUpgrade = new SlotUpgrade(_desk);
 
             // -- UI before gameplay, so it can claim clicks first --
             _shop = new ShopWindow(this, _mouse, _wallet);
             _shop.Add(_bearingUpgrade);
             _shop.Add(_materialUpgrade);
             _shop.Add(_armsUpgrade);
+            _shop.Add(_slotUpgrade);
+            foreach (int model in Balance.ShopBlowerModels)
+            {
+                _shop.Add(new BlowerItem(_desk, model));
+            }
             Components.Add(_shop);
 
             // -- Gameplay --
             _flick = new FlickController(this, _spinner, _mouse);
             Components.Add(_flick);
-            _desk = new Desk(this, _spinner);
             Components.Add(_desk);
             Components.Add(_spinner);
             _spinner.RotationCompleted += () => _wallet.Add(_payout.BitsPerRotation());

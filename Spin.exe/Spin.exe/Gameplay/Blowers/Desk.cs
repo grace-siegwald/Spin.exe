@@ -13,7 +13,7 @@ namespace Spin.exe
     /// </summary>
     public class Desk : GameComponent
     {
-        public readonly Spinner spinner;
+        private readonly Spinner spinner; // the spinner, of course!
         /// <summary>A fixed number of desk slots.</summary>
         private readonly Blower[] slots = new Blower[Balance.SlotsMax];
 
@@ -81,7 +81,7 @@ namespace Spin.exe
         /// <summary>Helper for getting first availabile slot, returns the slot index.</summary>
         private int FirstFreeSlot()
         {
-            for (int i=1;  i < SlotCount; i++)
+            for (int i=0;  i < SlotCount; i++)
             {
                 if (slots[i] == null)
                     return i; // if the slot is empty, return the slot.

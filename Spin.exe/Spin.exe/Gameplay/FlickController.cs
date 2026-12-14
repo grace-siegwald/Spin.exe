@@ -20,6 +20,7 @@ namespace Spin.exe
         public float DragSpeed { get; private set; }
         /// <summary>How strong the last flick was, from 0 to 1.</summary>
         public float LastFlickStrength { get; private set; }
+ 
 
         public FlickController(Game game, Spinner spinner, MouseController mouseController) : base(game)
         {
@@ -88,7 +89,7 @@ namespace Spin.exe
         private bool IsOverSpinner(Vector2 point)
         {
             // returns true if the distance between point and spinner's location is less than the spinner's radius
-            return Vector2.Distance(point, spinner.Location) <= spinner.Radius; 
+            return Vector2.Distance(point, spinner.Location) <= spinner.Radius + Balance.GrabPadding; 
         }
     }
 }
