@@ -31,6 +31,7 @@ namespace Spin.exe
         private SpriteFont _bigFont;
         private IncomeMeter _income;
         private Hud _hud;
+        private Speedometer _speedometer;
         private bool _showDebug;
         private KeyboardState _previousKeys;
 
@@ -56,6 +57,7 @@ namespace Spin.exe
             _wallet = new Wallet();
             _income = new IncomeMeter();
             _hud = new Hud(_wallet, _income);
+            _speedometer = new Speedometer(_spinner);
             _arms = new ArmsPayout(new BasePayout()); // base payout is the "inner", wrapped by the Arms payout
             _payout = _arms;
             _armsUpgrade = new ArmsUpgrade(_arms);
@@ -101,6 +103,7 @@ namespace Spin.exe
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             _smallFont = Content.Load<SpriteFont>("Fonts/W95FA");
             _bigFont = Content.Load<SpriteFont>("Fonts/W95FA_Large");
+            _speedometer.LoadContent(Content);
             _deskView.LoadContent(Content);
             _pixel = new Texture2D(GraphicsDevice, 1, 1);
             _pixel.SetData(new[] { Color.White });
@@ -131,6 +134,7 @@ namespace Spin.exe
             _deskView.Draw(_spriteBatch, _pixel, (float)gameTime.TotalGameTime.TotalSeconds);
             _spinner.Draw(_spriteBatch);
             _hud.Draw(_spriteBatch, _bigFont, _smallFont, _pixel);
+            _speedometer.Draw(_spriteBatch, _bigFont, _smallFont, _pixel);
             _shop.Draw(_spriteBatch, _smallFont, _pixel);
             if (_showDebug)
                 DrawDebug();

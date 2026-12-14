@@ -63,7 +63,7 @@ namespace Spin.exe
         public static readonly Rectangle Speedometer = new Rectangle(Desk.X, Hud.Bottom + Gap, 220, 220);
         /// <summary>RPM number and bearing cap, under the dial.</summary>
         public static readonly Rectangle SpeedReadout =
-            new Rectangle(Speedometer.X, Speedometer.Bottom + 8, Speedometer.Width, 56);
+            new Rectangle(Speedometer.X, Speedometer.Bottom + 8, Speedometer.Width, 72);
 
 
         // --- Desk slots (bottom row of the desk) ---
