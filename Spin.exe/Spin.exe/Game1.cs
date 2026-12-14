@@ -25,6 +25,7 @@ namespace Spin.exe
         private FlickController _flick;
         private Texture2D _pixel;
         private ShopWindow _shop;
+        private Desk _desk;
 
         public Game1() 
         {
@@ -60,6 +61,8 @@ namespace Spin.exe
             // -- Gameplay --
             _flick = new FlickController(this, _spinner, _mouse);
             Components.Add(_flick);
+            _desk = new Desk(this, _spinner);
+            Components.Add(_desk);
             Components.Add(_spinner);
             _spinner.RotationCompleted += () => _wallet.Add(_payout.BitsPerRotation());
         }

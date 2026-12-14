@@ -98,7 +98,9 @@ namespace Spin.exe
         };
 
         // Desk slots for automators: start with 2, buy up to 6.
+        /// <summary>Starting number of blower slots on the desk.</summary>
         public const int SlotsStart = 2;
+        /// <summary>Max number of blower slots on the desk.</summary>
         public const int SlotsMax = 6;
         public static readonly long[] SlotCost = { 1100, 12000, 52000, 230000 }; // 3rd, 4th, 5th, 6th
 
