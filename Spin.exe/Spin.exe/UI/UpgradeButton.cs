@@ -9,9 +9,6 @@ namespace Spin.exe
     /// </summary>
     public class UpgradeButton
     {
-        /// <summary>Thickness of the 3D edge, in pixels. A look setting, not a balance number.</summary>
-        private const int BevelSize = 2;
-
         private readonly IShopItem item;
         public Rectangle Bounds { get; set; }
 
@@ -48,16 +45,16 @@ namespace Spin.exe
 
         public void Draw(SpriteBatch spritebatch, SpriteFont font, Texture2D pixel)
         {
-            // -- Body and bevel: light top-left and dark bottom-right look raised; swapped looks pushed in --
-            Color topLeft = showPressed ? ColorPalette.ChromeShadow : ColorPalette.ChromeHighlight;
-            Color bottomRight = showPressed ? ColorPalette.ChromeHighlight : ColorPalette.ChromeShadow;
-
-            spritebatch.Draw(pixel, Bounds, ColorPalette.ChromeFace);
-            spritebatch.Draw(pixel, new Rectangle(Bounds.X, Bounds.Y, Bounds.Width, BevelSize), topLeft); // top
-            spritebatch.Draw(pixel, new Rectangle(Bounds.X, Bounds.Y, BevelSize, Bounds.Height), topLeft); // left
-            spritebatch.Draw(pixel, new Rectangle(Bounds.X, Bounds.Bottom - BevelSize, Bounds.Width, BevelSize), bottomRight); // bottom
-            spritebatch.Draw(pixel, new Rectangle(Bounds.Right - BevelSize, Bounds.Y, BevelSize, Bounds.Height), bottomRight); // right
-
+            // -- Body and Bevel --
+            if (showPressed)
+            {
+                Bevel.Sunken(spritebatch, pixel, Bounds);
+            }
+            else
+            {
+                Bevel.Raised(spritebatch, pixel, Bounds);
+            }
+                
             // -- Label --
             string label = item.Label;
 

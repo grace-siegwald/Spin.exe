@@ -13,7 +13,6 @@ namespace Spin.exe
         // Look settings, not balance numbers (like UpgradeButton's BevelSize)
         private const int Padding = 8; // space inside a slot
         private const int BarHeight = 8; // wear bar
-        private const int Border = 2; // slot outline
         private const float LockedAlpha = 0.35f; // slots you haven't bought yet
         private const float WobbleAngle = 0.05f; // radians, while blowing
         private const float WobbleSpeed = 30f; // how fast it shakes
@@ -47,12 +46,12 @@ namespace Spin.exe
 
                 if (i >= desk.SlotCount)
                 {
-                    DrawBorder(spriteBatch, pixel, slot, ColorPalette.Taupe * LockedAlpha); // not bought yet
+                    Bevel.Outline(spriteBatch, pixel, slot, ColorPalette.Taupe * LockedAlpha); // not bought yet
                     continue;
                 }
 
                 spriteBatch.Draw(pixel, slot, ColorPalette.Panel);
-                DrawBorder(spriteBatch, pixel, slot, ColorPalette.Taupe);
+                Bevel.Outline(spriteBatch, pixel, slot, ColorPalette.Taupe);
 
                 Blower blower = desk.GetBlower(i);
                 if (blower != null)
@@ -82,14 +81,6 @@ namespace Spin.exe
             spriteBatch.Draw(pixel, track, ColorPalette.DurabilityTrack);
             int fillWidth = (int)(track.Width * blower.LifeLeft);
             spriteBatch.Draw(pixel, new Rectangle(track.X, track.Y, fillWidth, track.Height), ColorPalette.DurabilityFill);
-        }
-
-        private static void DrawBorder(SpriteBatch spriteBatch, Texture2D pixel, Rectangle r, Color color)
-        {
-            spriteBatch.Draw(pixel, new Rectangle(r.X, r.Y, r.Width, Border), color);                 // top
-            spriteBatch.Draw(pixel, new Rectangle(r.X, r.Bottom - Border, r.Width, Border), color);   // bottom
-            spriteBatch.Draw(pixel, new Rectangle(r.X, r.Y, Border, r.Height), color);                // left
-            spriteBatch.Draw(pixel, new Rectangle(r.Right - Border, r.Y, Border, r.Height), color);   // right
         }
     }
 }
