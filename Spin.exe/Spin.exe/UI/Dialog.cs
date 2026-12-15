@@ -6,7 +6,7 @@ namespace Spin.exe
 {
     /// <summary>
     /// A Win95 message box in the middle of the screen: title bar, a few lines, one button.
-    /// Used for the win and lose screens.
+    /// Used for the win / anything that needs a message box.
     /// </summary>
     public class Dialog
     {

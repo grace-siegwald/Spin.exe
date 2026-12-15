@@ -17,6 +17,7 @@ namespace Spin.exe
         private SpriteBatch _spriteBatch;
         private SpriteFont _smallFont;
         private Spinner _spinner;
+        private SpinnerView _spinnerView;
         private GoldenSpinnerItem _goldenSpinner;
         private Wallet _wallet;
         private IPayout _payout;
@@ -43,7 +44,7 @@ namespace Spin.exe
         private float _autosaveTimer; // seconds since the last automatic save
         private enum GameState { Playing, Won }
         private GameState _state = GameState.Playing;
-        private Dialog _dialog; // the win or lose screen; null while playing
+        private Dialog _dialog; // the win screen; null while playing
 
 
         public Game1() 
@@ -79,6 +80,7 @@ namespace Spin.exe
             _bearingUpgrade = new BearingUpgrade(_spinner);
             _materialUpgrade = new MaterialUpgrade(_spinner);
             _slotUpgrade = new SlotUpgrade(_desk);
+            _spinnerView = new SpinnerView(_spinner, _arms);
 
             // -- UI before gameplay, so it can claim clicks first --
             _shop = new ShopWindow(this, _mouse, _wallet);
@@ -113,14 +115,16 @@ namespace Spin.exe
             // -- Put the saved run into the now existing game objects --
             _run = new RunState(_wallet, _arms, _spinner, _desk);
             _run.Apply(_save.Run);
-            _spinner.Tint = Skins.TintFor(_save.Profile.CurrentSkin);
+
+            // -- Apply skin tint to Spinner --
+            _spinnerView.SkinTint = Skins.TintFor(_save.Profile.CurrentSkin);
         }
 
         protected override void Initialize()
         {
             base.Initialize();
-            _spinner.SetLevels(10, 0);
-            _wallet.Add(10_000_000);
+            //_spinner.SetLevels(10, 0);
+            //_wallet.Add(10_000_000);
         }
 
         protected override void LoadContent()
@@ -132,6 +136,7 @@ namespace Spin.exe
             _deskView.LoadContent(Content);
             _pixel = new Texture2D(GraphicsDevice, 1, 1);
             _pixel.SetData(new[] { Color.White });
+            _spinnerView.LoadContent(Content);
         }
 
         protected override void Update(GameTime gameTime)
@@ -174,7 +179,7 @@ namespace Spin.exe
             _spriteBatch.Begin();
 
             _deskView.Draw(_spriteBatch, _pixel, (float)gameTime.TotalGameTime.TotalSeconds);
-            _spinner.Draw(_spriteBatch);
+            _spinnerView.Draw(_spriteBatch);
             _hud.Draw(_spriteBatch, _bigFont, _smallFont, _pixel);
             _speedometer.Draw(_spriteBatch, _bigFont, _smallFont, _pixel);
             _shop.Draw(_spriteBatch, _smallFont, _pixel);
@@ -299,7 +304,7 @@ namespace Spin.exe
         {
             _save.Run = new RunData();
             _run.Apply(_save.Run); // the same path as loading a save
-            _spinner.Tint = Skins.TintFor(_save.Profile.CurrentSkin); // the skin the last win unlocked
+            _spinnerView.SkinTint = Skins.TintFor(_save.Profile.CurrentSkin); // the skin the last win unlocked
             _income.Clear(); // the old run's earnings shouldn't show as +N /s
             _autosaveTimer = 0f;
             SetState(GameState.Playing);

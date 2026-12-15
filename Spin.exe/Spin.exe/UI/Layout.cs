@@ -83,7 +83,7 @@ namespace Spin.exe
         public const int SpinnerMaxRadius = 240;
 
 
-        // --- Dialog (win and lose screens, centered) ---
+        // --- Dialog (win screen, centered) ---
         public static readonly Rectangle Dialog = new Rectangle(
             ScreenWidth / 2 - 240, ScreenHeight / 2 - 150, 480, 300);
     }
