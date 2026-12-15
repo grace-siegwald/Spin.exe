@@ -7,14 +7,16 @@ using Microsoft.Xna.Framework;
 
 namespace Spin.exe.UI
 {
-    /// <summary>What each skin looks like. Vertical slice: a tint. Final build: real art per skin.</summary>
+    /// <summary>What a skin colours: the arms and the bearing.</summary>
+    public readonly record struct SkinLook(Color Arms, Color Bearing);
+
+    /// <summary>What each skin looks like.</summary>
     public static class Skins
     {
-        /// <param name="skin">A name from Balance.SkinNames.</param>
-        public static Color TintFor(string skin) => skin switch
+        public static SkinLook LookFor(string skin) => skin switch
         {
-            "Gold" => ColorPalette.Gold,
-            _ => Color.White, // "Default", or an unknown name from an old or edited save
+            "Gold" => new SkinLook(Arms: ColorPalette.Gold, Bearing: ColorPalette.Gold),
+            _ => new SkinLook(Arms: ColorPalette.Rose, Bearing: Color.White), // "Default", or an unknown name from an old save
         };
     }
 }

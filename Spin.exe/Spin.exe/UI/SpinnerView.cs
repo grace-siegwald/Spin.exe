@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
+using Spin.exe.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,8 +22,8 @@ namespace Spin.exe
         private Texture2D arm;
         private Texture2D bearing;
 
-        /// <summary>The skin's colour on the body and arms.</summary>
-        public Color SkinTint { get; set; } = Color.White;
+        /// <summary>The skin's color (arms and bearing). The body belongs to the material.</summary>
+        public SkinLook Skin { get; set; } = Skins.LookFor("Default");
         /// <summary>How far the arms reach from the center, in pixels.</summary>
         public float Reach => arm.Height;
 
@@ -50,7 +51,7 @@ namespace Spin.exe
             Vector2 armPivotPoint = new Vector2(arm.Width / 2f, arm.Height); 
             for (int i=0; i < count; i++) // draw each arm
             {
-                spriteBatch.Draw(arm, center, null, SkinTint, angle + i * step, armPivotPoint - new Vector2(0, 11), 1f, SpriteEffects.None, 0f);
+                spriteBatch.Draw(arm, center, null, Skin.Arms, angle + i * step, armPivotPoint - new Vector2(0, 11), 1f, SpriteEffects.None, 0f);
             }
 
             // -- Body --
@@ -58,7 +59,7 @@ namespace Spin.exe
             spriteBatch.Draw(body, center, null, bodyTint, angle, Middle(body), 1f, SpriteEffects.None, 0f);
 
             // -- Bearing --
-            spriteBatch.Draw(bearing, center, null, Color.White, 0f, Middle(bearing), 1f, SpriteEffects.None, 0f);
+            spriteBatch.Draw(bearing, center, null, Skin.Bearing, 0f, Middle(bearing), 1f, SpriteEffects.None, 0f);
         }
 
         /// <summary>Helper for getting the middle of the texture</summary>

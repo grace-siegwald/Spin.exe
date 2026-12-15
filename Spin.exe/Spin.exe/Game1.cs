@@ -117,7 +117,7 @@ namespace Spin.exe
             _run.Apply(_save.Run);
 
             // -- Apply skin tint to Spinner --
-            _spinnerView.SkinTint = Skins.TintFor(_save.Profile.CurrentSkin);
+            _spinnerView.Skin = Skins.LookFor(_save.Profile.CurrentSkin);
         }
 
         protected override void Initialize()
@@ -323,7 +323,7 @@ namespace Spin.exe
         {
             _save.Run = new RunData();
             _run.Apply(_save.Run); // the same path as loading a save
-            _spinnerView.SkinTint = Skins.TintFor(_save.Profile.CurrentSkin); // the skin the last win unlocked
+            _spinnerView.Skin = Skins.LookFor(_save.Profile.CurrentSkin); // the skin the last win unlocked
             _income.Clear(); // the old run's earnings shouldn't show as +N /s
             _autosaveTimer = 0f;
             SetState(GameState.Playing);
