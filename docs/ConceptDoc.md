@@ -1,7 +1,5 @@
 # SPIN.EXE: Concept Doc
-A Y2K fidget spinner idle game | MonoGame | 3-week build
-
-Canva original: https://canva.link/pht4fp4yrcb763m
+A Y2K fidget spinner idle game in MonoGame
 
 ## 1. Pitch
 Flick a fidget spinner with the mouse. Every full rotation earns 1 Bit (the currency). Spend Bits on upgrades and on absurdly escalating things that blow air, from desk fans to leaf blowers to jet engines, until you can afford the Golden Spinner.
@@ -29,9 +27,8 @@ Flick a fidget spinner with the mouse. Every full rotation earns 1 Bit (the curr
 | Arms | Bits per rotation: 30 levels, +1 Bit per level. Every 10 levels adds a new arm (from 3 up to 6 arms) and doubles the payout. |
 | Blowers | Automation: 9 items in 3 families. Desk fans: Mini USB, Desk, Box. Leaf blowers: Handheld, Backpack, Gas. Jet engines: Model Jet, Turboprop, Turbofan. They wear out after 3 to 5 minutes, then break and must be rebought. Desk slots start at 2 and can be expanded to 6. |
 
-## 5. Win / lose
+## 5. Win 
 - **Win:** buy the Golden Spinner for 10,000,000 Bits, which requires the Zero-Point bearing. The win screen shows the clear time and unlocks a new spinner skin.
-- **Lose:** none. The instructor approved leaving out a lose state (decided 2026-12-14). Replayability comes from new runs, unlocked skins and the best clear time.
 
 ## 6. Motivation & replayability
 Chase the absurd 10,000 RPM and watch the spinner transform as you buy upgrades. Every win unlocks a skin and starts a fresh run. The replay goal is to beat your best clear time.
@@ -48,7 +45,7 @@ The currency is Bits: one spin earns one Bit, and Arms upgrades raise that. Each
 All balance numbers live in one file, Balance.cs.
 
 ## 9. Visuals
-These are in Canva as editable shapes: https://canva.link/o5eh6dccbmz2g6e
+These are in Canva: https://canva.link/o5eh6dccbmz2g6e
 1. Game screen mockup
 2. Sample art (materials, arms, Golden Spinner, blowers)
 3. Gameplay loop flowchart
