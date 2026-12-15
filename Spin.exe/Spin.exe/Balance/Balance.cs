@@ -37,6 +37,8 @@ namespace Spin.exe
         public const float IncomeWindow = 5f;
         /// <summary>Seconds between automatic saves.</summary>
         public const float AutosaveSeconds = 30f;
+        /// <summary>How long a new arm takes to pop in, in seconds.</summary>
+        public const float ArmPopSeconds = 0.35f;
 
 
         // --- BEARING (max RPM cap) ---
@@ -64,6 +66,8 @@ namespace Spin.exe
         public const int ArmsMaxLevel = 30;
         public static long BitsPerRotation(int level) => (1 + level) * (1L << (level / 10));
         public static int VisibleArms(int level) => 3 + level / 10;
+        /// <summary>Arm level bought since the last "big" arm (0 to 9).</summary>
+        public static int TinyArms(int level) => level % 10;
         public static readonly long[] ArmsCost = // cost to go from level i to i+1
         {
                 35,     80,    200,    270,    560,    670,    780,   1500,   1700,   3100,

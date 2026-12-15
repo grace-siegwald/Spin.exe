@@ -80,7 +80,7 @@ namespace Spin.exe
             _bearingUpgrade = new BearingUpgrade(_spinner);
             _materialUpgrade = new MaterialUpgrade(_spinner);
             _slotUpgrade = new SlotUpgrade(_desk);
-            _spinnerView = new SpinnerView(_spinner, _arms);
+            _spinnerView = new SpinnerView(this, _spinner, _arms);
 
             // -- UI before gameplay, so it can claim clicks first --
             _shop = new ShopWindow(this, _mouse, _wallet);
@@ -105,6 +105,7 @@ namespace Spin.exe
             Components.Add(_flick);
             Components.Add(_desk);
             Components.Add(_spinner);
+            Components.Add(_spinnerView);
             _spinner.RotationCompleted += () =>
             {
                 long  bits = _payout.BitsPerRotation();

@@ -18,8 +18,10 @@ namespace Spin.exe
         /// <summary>True when there are no more Arms levels to buy.</summary>
         public bool IsMaxed => Level >= Balance.ArmsMaxLevel;
 
-        /// <summary>How many arms the spinner should show.</summary>
+        /// <summary>How many big arms the spinner should show.</summary>
         public int VisibleArms => Balance.VisibleArms(Level);
+        /// <summary>How many tiny arms the spinner should show.</summary>
+        public int TinyArms => Balance.TinyArms(Level);
 
         public ArmsPayout(IPayout inner, int startLevel = 0) : base(inner)
         {
