@@ -29,6 +29,10 @@ namespace Spin.exe
         public const float FlickSampleWindow = 0.08f;
         /// <summary> Speed tiers for *Game Feel* (particles, sound, shake, etc). Fraction of bearing cap.</summary>
         public const float TierMedium = 0.25f, TierFast = 0.55f, TierUltra = 0.85f;
+        /// <summary>How quickly the speed scale bends. Lower = more of the dial for slow speeds.</summary>
+        public const float SpeedScaleRpm = 60f;
+        /// <summary>"At the cap" for effects, as a share of the bearing's max RPM.</summary>
+        public const float NearCapFraction = 0.95f;
         /// <summary>Drag speed (pixels per second) that counts as a perfect flick.</summary>
         public const float FlickFullSpeed = 3000f / 0.8f;
         /// <summary>Extra pixels around the spinner that still count as grabbing it.</summary>
@@ -39,7 +43,10 @@ namespace Spin.exe
         public const float AutosaveSeconds = 30f;
         /// <summary>How long a new arm takes to pop in, in seconds.</summary>
         public const float ArmPopSeconds = 0.35f;
-
+        /// <summary>The fastest the spinner is DRAWN turning, in degrees per second.</summary>
+        public const float DrawnSpinMaxDegreesPerSecond = 1000f;
+        /// <summary>"Ghost" copies drawn behind the spinner at Fast and at ULTRA.</summary>
+        public const int TrailGhostsFast = 2, TrailGhostsUltra = 4;
 
         // --- BEARING (max RPM cap) ---
         public static readonly string[] BearingNames =

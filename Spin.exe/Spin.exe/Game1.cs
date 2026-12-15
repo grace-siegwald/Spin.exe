@@ -222,10 +222,12 @@ namespace Spin.exe
             string[] lines =
             {
                 $"RPM: {_spinner.Rpm:0.0} / {_spinner.MaxRpm:N0}",
+                $"Drawn: {_spinnerView.DrawnRpm:0} RPM",
                 $"Push: {_desk.TotalPush:0}",
                 $"IsGrabbed: {_flick.IsGrabbed}",
                 $"DragSpeed: {_flick.DragSpeed:0} px/s",
                 $"Flick: {_flick.LastFlickStrength:P0}",
+                $"Tiers at: {SpeedTiers.RpmAt(Balance.TierMedium):0} / {SpeedTiers.RpmAt(Balance.TierFast):0} / {SpeedTiers.RpmAt(Balance.TierUltra):0} RPM",
                 $"Run: {RunState.FormatTime(_run.RunSeconds)}",
             };
 
@@ -272,6 +274,7 @@ namespace Spin.exe
             _flick.Enabled = playing;
             _desk.Enabled = playing;
             _spinner.Enabled = playing;
+            _spinnerView.Enabled = playing;
             if (playing)
                 _dialog = null;
         }

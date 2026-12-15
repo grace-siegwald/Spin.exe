@@ -29,7 +29,15 @@ namespace Spin.exe
         private int lastArmsLevel = -1;
         private float popAge = float.MaxValue; // seconds since the last pop started
         private bool popIsBigArm; // did the last pop add a big arm?
+        private const float TrailAlpha = 0.35f; // the nearest ghost's opacity; farther ones fade out
+        private const float TrailSecondsPerGhost = 1f / 60f; // each ghost sits one frame's turn behind the last
 
+        private float drawAngle; // degrees: the angle we SHOW, which turns slower than the real one at high speed
+        private float drawnSpeed; // degrees per second we show
+
+
+        /// <summary>The speed the spinner is drawn at, in RPM.</summary>
+        public float DrawnRpm => drawnSpeed / 6f; // 1 RPM = 6 degrees per second
         /// <summary>The skin's color (arms and bearing). The body belongs to the material.</summary>
         public SkinLook Skin { get; set; } = Skins.LookFor("Default");
         /// <summary>How far the arms reach from the center, in pixels.</summary>
@@ -50,8 +58,14 @@ namespace Spin.exe
 
         public override void Update(GameTime gameTime)
         {
-            popAge += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
+            // -- How fast to DRAW it --
+            float realSpeed = spinner.Rpm * 6f;
+            drawnSpeed = DrawnSpeedFor(realSpeed);
+            drawAngle = (drawAngle + drawnSpeed * deltaTime) % 360f;
+
+            popAge += deltaTime;
             // Pop only when exactly one level was bought. Loading a save or a new run jumps, so no pop.
             int level = arms.Level;
             if (lastArmsLevel >= 0 && level == lastArmsLevel + 1)
@@ -66,9 +80,35 @@ namespace Spin.exe
 
         public void Draw(SpriteBatch spriteBatch, float time)
         {
+            float angle = MathHelper.ToRadians(drawAngle); // the DRAWN angle, not spinner.Rotate
+
+            // -- Ghost trail behind it, from Fast up --
+            int ghosts = spinner.Tier switch
+            {
+                SpeedTier.Ultra => Balance.TrailGhostsUltra,
+                SpeedTier.Fast => Balance.TrailGhostsFast,
+                _ => 0,
+            };
+            float ghostStep = MathHelper.ToRadians(drawnSpeed * TrailSecondsPerGhost);
+            for (int g = ghosts; g >= 1; g--) // farthest first, so nearer ghosts sit on top
+            {
+                float alpha = TrailAlpha * (1f - (g - 1f) / ghosts);
+                DrawParts(spriteBatch, angle - g * ghostStep, alpha, time);
+            }
+
+            // -- The spinner itself --
+            DrawParts(spriteBatch, angle, 1f, time);
+
+            // -- Bearing, held still, drawn once on top --
+            spriteBatch.Draw(bearing, spinner.Location, null, Skin.Bearing, 0f, Middle(bearing), 1f, SpriteEffects.None, 0f);
+        }
+
+        /// <summary>Tiny arms, big arms and body at one angle and opacity. Used for the spinner and its ghosts.</summary>
+        private void DrawParts(SpriteBatch spriteBatch, float angle, float alpha, float time)
+        {
             Vector2 center = spinner.Location;
-            float angle = MathHelper.ToRadians(spinner.Rotate);
             Vector2 armPivot = new Vector2(arm.Width / 2f, arm.Height - ArmPivotInset);
+            Color armColor = Skin.Arms * alpha;
 
             int bigCount = arms.VisibleArms;
             int tinyCount = arms.TinyArms;
@@ -84,7 +124,7 @@ namespace Spin.exe
 
                 bool isNewest = !popIsBigArm && i == tinyCount - 1;
                 float scale = TinyArmScale * (isNewest ? PopScale() : 1f);
-                spriteBatch.Draw(arm, center, null, Skin.Arms, tinyAngle, armPivot, scale, SpriteEffects.None, 0f);
+                spriteBatch.Draw(arm, center, null, armColor, tinyAngle, armPivot, scale, SpriteEffects.None, 0f);
             }
 
             // -- Big arms --
@@ -92,15 +132,13 @@ namespace Spin.exe
             {
                 bool isNewest = popIsBigArm && i == bigCount - 1;
                 float scale = isNewest ? PopScale() : 1f;
-                spriteBatch.Draw(arm, center, null, Skin.Arms, angle + i * bigStep, armPivot, scale, SpriteEffects.None, 0f);
+                spriteBatch.Draw(arm, center, null, armColor, angle + i * bigStep, armPivot, scale, SpriteEffects.None, 0f);
             }
 
             // -- Body, tinted by its material --
-            Color bodyTint = Materials.TintFor(spinner.MaterialLevel, time);
+            Color bodyTint = Materials.TintFor(spinner.MaterialLevel, time) * alpha;
             spriteBatch.Draw(body, center, null, bodyTint, angle, Middle(body), 1f, SpriteEffects.None, 0f);
 
-            // -- Bearing, held still --
-            spriteBatch.Draw(bearing, center, null, Skin.Bearing, 0f, Middle(bearing), 1f, SpriteEffects.None, 0f);
         }
 
         /// <summary>The newest arm's size: grows from 0, overshoots a little, settles at 1.</summary>
@@ -118,6 +156,20 @@ namespace Spin.exe
             const float c3 = c1 + 1f;
             float u = t - 1f;
             return 1f + c3 * u * u * u + c1 * u * u;
+        }
+
+        /// <summary>
+        /// Exact below the "knee" (half the ceiling), then eases smoothly toward the ceiling but never reaches it.
+        /// The curve has no corner at the knee, so speeding up and slowing down look smooth.
+        /// </summary>
+        private static float DrawnSpeedFor(float realSpeed)
+        {
+            float max = Balance.DrawnSpinMaxDegreesPerSecond;
+            float knee = max * 0.5f;
+            if (realSpeed <= knee)
+                return realSpeed;
+            float room = max - knee;
+            return knee + room * (1f - MathF.Exp(-(realSpeed - knee) / room));
         }
 
         /// <summary>Helper for getting the middle of the texture</summary>

@@ -20,6 +20,9 @@ namespace Spin.exe
         private const float NeedleLength = 0.32f; // fraction of the dial's width
         private const int NeedleThickness = 3;
 
+        private const float CapTickInner = 0.31f, CapTickOuter = 0.42f; // fractions of the dial's width
+        private const int CapTickThickness = 3;
+
         private const float TagOffset = 0.25f; 
         private const int TagPadding = 8;
 
@@ -44,9 +47,15 @@ namespace Spin.exe
             DrawTierTag(spriteBatch, font, pixel, hub, box.Height);
 
             // -- Needle: 0 RPM at the start of the arc, MaxRpm at the end --
-            float fraction = MathHelper.Clamp(spinner.Rpm / spinner.MaxRpm, 0f, 1f);
+            float fraction = SpeedTiers.GameFraction(spinner.Rpm);
             float angle = MathHelper.ToRadians(ArcStartDegrees + ArcSweepDegrees * fraction);
             Vector2 needleSize = new Vector2(box.Width * NeedleLength, NeedleThickness);
+
+            // -- Where this bearing tops out: a small Slate tick across the dial's band --
+            float capAngle = MathHelper.ToRadians(ArcStartDegrees + ArcSweepDegrees * SpeedTiers.GameFraction(spinner.MaxRpm));
+            Vector2 tickStart = hub + new Vector2(MathF.Cos(capAngle), MathF.Sin(capAngle)) * box.Width * CapTickInner;
+            Vector2 tickSize = new Vector2(box.Width * (CapTickOuter - CapTickInner), CapTickThickness);
+            spriteBatch.Draw(pixel, tickStart, null, ColorPalette.Slate, capAngle, new Vector2(0f, 0.5f), tickSize, SpriteEffects.None, 0f);
 
             // The 1x1 pixel stretched into a bar; origin (0, 0.5) = pivot at its left end, middle
             spriteBatch.Draw(pixel, hub, null, ColorPalette.DeepRose, angle,

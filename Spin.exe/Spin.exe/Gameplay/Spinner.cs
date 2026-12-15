@@ -46,7 +46,9 @@ namespace Spin.exe
         /// <summary>The fastest this bearing allows, in RPM.</summary>
         public float MaxRpm => BearingMaxRpm[BearingLevel];
         /// <summary>Current speed tier (Slow, Medium, Fast, Ultra).</summary>
-        public SpeedTier Tier => SpeedTiers.For(Rpm, MaxRpm);
+        public SpeedTier Tier => SpeedTiers.For(Rpm);
+        /// <summary>True when the spinner is at (or very near) this bearing's cap.</summary>
+        public bool IsNearCap => Rpm >= MaxRpm * Balance.NearCapFraction;
         /// <summary>Coast time in seconds.</summary>
         private float Tau => MaterialTau[MaterialLevel];
 
