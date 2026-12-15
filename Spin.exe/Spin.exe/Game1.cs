@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MonoGameLibrary.Util;
+using System;
 
 namespace Spin.exe
 {
@@ -37,6 +38,7 @@ namespace Spin.exe
         private SaveSystem _saves; // the available saves
         private SaveData _save; // an individual save's data
         private RunState _run; // the current run state
+        private float _autosaveTimer; // seconds since the last automatic save
 
         public Game1() 
         {
@@ -127,11 +129,19 @@ namespace Spin.exe
 
             _income.Update(gameTime.TotalGameTime.TotalSeconds);
 
-            // -- ` key toggles the debug overlay (press, not hold) --
+            // -- ` key toggles the debug overlay --
             KeyboardState keys = Keyboard.GetState();
             if (keys.IsKeyDown(Keys.OemTilde) && _previousKeys.IsKeyUp(Keys.OemTilde))
                 _showDebug = !_showDebug;
             _previousKeys = keys;
+
+            // -- Autosave every "AutosaveSeconds" --
+            _autosaveTimer += (float)gameTime.ElapsedGameTime.TotalSeconds; // increment the timer
+            if (_autosaveTimer >= Balance.AutosaveSeconds)
+            {
+                _autosaveTimer = 0f; // reset for another loop
+                SaveGame();
+            }
         }
 
         protected override void Draw(GameTime gameTime)
@@ -152,6 +162,20 @@ namespace Spin.exe
             _spriteBatch.End();
 
             base.Draw(gameTime);
+        }
+
+        /// <summary>Runs when the game closes normally: Esc, the window's close button, Cmd+Q.</summary>
+        protected override void OnExiting(object sender, ExitingEventArgs args)
+        {
+            SaveGame();
+            base.OnExiting(sender, args);
+        }
+
+        /// <summary>Runs when the player switches to another app.</summary>
+        protected override void OnDeactivated(object sender, EventArgs args)
+        {
+            SaveGame(); 
+            base.OnDeactivated(sender, args);
         }
 
         /// <summary>Developer info, toggled with the ` key. Not part of the game's UI.</summary>
@@ -180,6 +204,7 @@ namespace Spin.exe
         {
             _save.Run = _run.Capture();
             _saves.Save(_save);
+            System.Diagnostics.Debug.WriteLine($"Saved ({_save.Run.Bits:N0} Bits, run {_run.RunSeconds:0}s)");
         }
     }
 }

@@ -35,6 +35,8 @@ namespace Spin.exe
         public const float GrabPadding = 30f;
         /// <summary>Seconds of recent income the HUD's "Bits per second" averages over.</summary>
         public const float IncomeWindow = 5f;
+        /// <summary>Seconds between automatic saves.</summary>
+        public const float AutosaveSeconds = 30f;
 
 
         // --- BEARING (max RPM cap) ---
