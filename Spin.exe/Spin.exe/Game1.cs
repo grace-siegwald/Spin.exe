@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MonoGameLibrary.Util;
+using Spin.exe.UI;
 using System;
 
 namespace Spin.exe
@@ -112,11 +113,14 @@ namespace Spin.exe
             // -- Put the saved run into the now existing game objects --
             _run = new RunState(_wallet, _arms, _spinner, _desk);
             _run.Apply(_save.Run);
+            _spinner.Tint = Skins.TintFor(_save.Profile.CurrentSkin);
         }
 
         protected override void Initialize()
         {
             base.Initialize();
+            _spinner.SetLevels(10, 0);
+            _wallet.Add(10_000_000);
         }
 
         protected override void LoadContent()
@@ -271,7 +275,7 @@ namespace Spin.exe
                 newBest ? "New best time!" : $"Best time: {RunState.FormatTime(profile.BestClearSeconds.Value)}",
                 skin != null ? $"New skin unlocked: {skin}" : "Every skin unlocked!",
             };
-            _dialog = new Dialog("You win!", lines, "New run", () => SetState(GameState.Playing)); // TEMP button: the new-run task replaces it
+            _dialog = new Dialog("You win!", lines, "New run", StartNewRun);
             SetState(GameState.Won);
         }
 
@@ -288,6 +292,18 @@ namespace Spin.exe
                 }
             }
             return null;
+        }
+
+        /// <summary>A fresh run: everything reset except the profile (best time, skins).</summary>
+        private void StartNewRun()
+        {
+            _save.Run = new RunData();
+            _run.Apply(_save.Run); // the same path as loading a save
+            _spinner.Tint = Skins.TintFor(_save.Profile.CurrentSkin); // the skin the last win unlocked
+            _income.Clear(); // the old run's earnings shouldn't show as +N /s
+            _autosaveTimer = 0f;
+            SetState(GameState.Playing);
+            SaveGame(); // the fresh run is on disk straight away
         }
     }
 }

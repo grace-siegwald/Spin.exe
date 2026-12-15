@@ -26,6 +26,8 @@ namespace Spin.exe
             }
         }
 
+        /// <summary>Forgets all recent earnings. For a new run.</summary>
+        public void Clear() => recent.Clear();
 
         /// <summary>Call this whenever Bits are earned.</summary>
         public void Record(long bits)

@@ -49,6 +49,8 @@ namespace Spin.exe
         public SpeedTier Tier => SpeedTiers.For(Rpm, MaxRpm);
         /// <summary>Coast time in seconds.</summary>
         private float Tau => MaterialTau[MaterialLevel];
+        /// <summary>The skin's colour. Applied every draw, because the library's Sprite.LoadContent resets DrawColor to White.</summary>
+        public Color Tint { get; set; } = Color.White;
 
 
         // --- Constructor ---
@@ -67,7 +69,7 @@ namespace Spin.exe
         }
 
 
-        // --- Update ---
+        // --- Update and Draw ---
         public override void Update(GameTime gameTime)
         {
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds; // the goat, seconds since the last frame
@@ -97,6 +99,12 @@ namespace Spin.exe
             }
 
             base.Update(gameTime); // always last, builds the rectangle that Draw() uses
+        }
+
+        public override void Draw(SpriteBatch spriteBatch)
+        {
+            DrawColor = Tint;
+            base.Draw(spriteBatch);
         }
 
 
