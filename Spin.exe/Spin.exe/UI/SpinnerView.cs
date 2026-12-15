@@ -42,6 +42,10 @@ namespace Spin.exe
         public SkinLook Skin { get; set; } = Skins.LookFor("Default");
         /// <summary>How far the arms reach from the center, in pixels.</summary>
         public float Reach => arm.Height - ArmPivotInset;
+        /// <summary>The angle the spinner is drawn at, in radians. Arm 0 points up at angle 0.</summary>
+        public float DrawAngle => MathHelper.ToRadians(drawAngle);
+        /// <summary>How many big arms are showing.</summary>
+        public int BigArmCount => arms.VisibleArms;
 
         public SpinnerView(Game game, Spinner spinner, ArmsPayout arms) : base(game)
         {
