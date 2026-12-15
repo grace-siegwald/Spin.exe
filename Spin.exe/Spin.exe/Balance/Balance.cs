@@ -47,11 +47,6 @@ namespace Spin.exe
         public const float DrawnSpinMaxDegreesPerSecond = 1000f;
         /// <summary>"Ghost" copies drawn behind the spinner at Fast and at ULTRA.</summary>
         public const int TrailGhostsFast = 2, TrailGhostsUltra = 4;
-        /// <summary>Sparkles per second thrown off the arm tips. Slow only sparkles at the bearing's cap.</summary>
-        public const float SparklesNearCap = 2f, SparklesMedium = 8f, SparklesFast = 20f, SparklesUltra = 45f;
-        /// <summary>How long one sparkle lasts, in seconds.</summary>
-        public const float SparkleLifetime = 0.6f;
-
 
         // --- BEARING (max RPM cap) ---
         public static readonly string[] BearingNames =

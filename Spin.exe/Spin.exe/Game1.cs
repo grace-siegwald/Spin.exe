@@ -45,7 +45,6 @@ namespace Spin.exe
         private enum GameState { Playing, Won }
         private GameState _state = GameState.Playing;
         private Dialog _dialog; // the win screen; null while playing
-        private Sparkles _sparkles;
 
 
         public Game1() 
@@ -82,7 +81,6 @@ namespace Spin.exe
             _materialUpgrade = new MaterialUpgrade(_spinner);
             _slotUpgrade = new SlotUpgrade(_desk);
             _spinnerView = new SpinnerView(this, _spinner, _arms);
-            _sparkles = new Sparkles(this, _spinner, _spinnerView);
 
             // -- UI before gameplay, so it can claim clicks first --
             _shop = new ShopWindow(this, _mouse, _wallet);
@@ -108,7 +106,6 @@ namespace Spin.exe
             Components.Add(_desk);
             Components.Add(_spinner);
             Components.Add(_spinnerView);
-            Components.Add(_sparkles);
             _spinner.RotationCompleted += () =>
             {
                 long  bits = _payout.BitsPerRotation();
@@ -142,7 +139,6 @@ namespace Spin.exe
             _pixel = new Texture2D(GraphicsDevice, 1, 1);
             _pixel.SetData(new[] { Color.White });
             _spinnerView.LoadContent(Content);
-            _sparkles.LoadContent(Content);
 
             // -- set the grab circle of the spinner --
             _spinner.Radius = _spinnerView.Reach;
@@ -194,7 +190,6 @@ namespace Spin.exe
 
             _deskView.Draw(_spriteBatch, _pixel, time);
             _spinnerView.Draw(_spriteBatch, time);
-            _sparkles.Draw(_spriteBatch);
             _hud.Draw(_spriteBatch, _bigFont, _smallFont, _pixel);
             _speedometer.Draw(_spriteBatch, _bigFont, _smallFont, _pixel);
             _shop.Draw(_spriteBatch, _smallFont, _pixel);
@@ -234,7 +229,6 @@ namespace Spin.exe
                 $"Flick: {_flick.LastFlickStrength:P0}",
                 $"Tiers at: {SpeedTiers.RpmAt(Balance.TierMedium):0} / {SpeedTiers.RpmAt(Balance.TierFast):0} / {SpeedTiers.RpmAt(Balance.TierUltra):0} RPM",
                 $"Run: {RunState.FormatTime(_run.RunSeconds)}",
-                $"Sparkles: {_sparkles.AliveCount}",
             };
 
             Vector2 position = new Vector2(Layout.Speedometer.Right + 16, Layout.Desk.Y);
@@ -281,7 +275,6 @@ namespace Spin.exe
             _desk.Enabled = playing;
             _spinner.Enabled = playing;
             _spinnerView.Enabled = playing;
-            _sparkles.Enabled = playing;
             if (playing)
                 _dialog = null;
         }
