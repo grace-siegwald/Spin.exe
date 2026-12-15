@@ -20,6 +20,19 @@ namespace Spin.exe
 
         /// <summary>Seconds played this run. The run clock task makes this count up.</summary>
         public double RunSeconds { get; set; }
+        /// <summary>Adds one frame of play to the run clock.</summary>
+        public void Tick(float deltaTime)
+        {
+            RunSeconds += deltaTime;
+        }
+        /// <summary>Seconds as a clock.</summary>
+        public static string FormatTime(double seconds)
+        {
+            TimeSpan time = TimeSpan.FromSeconds(Math.Max(0, seconds));
+            return time.TotalHours >= 1
+                ? $"{(int)time.TotalHours}:{time.Minutes:00}:{time.Seconds:00}"
+                : $"{time.Minutes}:{time.Seconds:00}";
+        }
 
         public RunState(Wallet wallet, ArmsPayout arms, Spinner spinner, Desk desk)
         {

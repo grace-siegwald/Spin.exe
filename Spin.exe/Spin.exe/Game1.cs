@@ -40,6 +40,10 @@ namespace Spin.exe
         private SaveData _save; // an individual save's data
         private RunState _run; // the current run state
         private float _autosaveTimer; // seconds since the last automatic save
+        private enum GameState { Playing, Won }
+        private GameState _state = GameState.Playing;
+        private Dialog _dialog; // the win or lose screen; null while playing
+
 
         public Game1() 
         {
@@ -132,6 +136,23 @@ namespace Spin.exe
                 Exit();
             base.Update(gameTime);
 
+            // -- Autosave every "AutosaveSeconds" --
+            float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (_state == GameState.Playing)
+            {
+                _run.Tick(deltaTime); // tick the clock
+                _autosaveTimer += deltaTime; // increment autosave timer
+                if (_autosaveTimer >= Balance.AutosaveSeconds) 
+                {
+                    _autosaveTimer = 0f; // reset the autosave timer
+                    SaveGame();
+                }
+            }
+            else
+            {
+                _dialog?.Update(_mouse);
+            }
+
             _income.Update(gameTime.TotalGameTime.TotalSeconds);
 
             // -- ` key toggles the debug overlay --
@@ -139,14 +160,6 @@ namespace Spin.exe
             if (keys.IsKeyDown(Keys.OemTilde) && _previousKeys.IsKeyUp(Keys.OemTilde))
                 _showDebug = !_showDebug;
             _previousKeys = keys;
-
-            // -- Autosave every "AutosaveSeconds" --
-            _autosaveTimer += (float)gameTime.ElapsedGameTime.TotalSeconds; // increment the timer
-            if (_autosaveTimer >= Balance.AutosaveSeconds)
-            {
-                _autosaveTimer = 0f; // reset for another loop
-                SaveGame();
-            }
         }
 
         protected override void Draw(GameTime gameTime)
@@ -161,6 +174,7 @@ namespace Spin.exe
             _hud.Draw(_spriteBatch, _bigFont, _smallFont, _pixel);
             _speedometer.Draw(_spriteBatch, _bigFont, _smallFont, _pixel);
             _shop.Draw(_spriteBatch, _smallFont, _pixel);
+            _dialog?.Draw(_spriteBatch, _smallFont, _pixel);
             if (_showDebug)
                 DrawDebug();
 
@@ -193,6 +207,7 @@ namespace Spin.exe
                 $"IsGrabbed: {_flick.IsGrabbed}",
                 $"DragSpeed: {_flick.DragSpeed:0} px/s",
                 $"Flick: {_flick.LastFlickStrength:P0}",
+                $"Run: {RunState.FormatTime(_run.RunSeconds)}",
             };
 
             Vector2 position = new Vector2(Layout.Speedometer.Right + 16, Layout.Desk.Y);
@@ -207,15 +222,72 @@ namespace Spin.exe
         /// <summary>Writes the current run (and the profile) to disk.</summary>
         private void SaveGame()
         {
-            _save.Run = _run.Capture();
+            if (_state == GameState.Playing)
+                _save.Run = _run.Capture(); // on the win screen, _save.Run is already the fresh run
             _saves.Save(_save);
-            System.Diagnostics.Debug.WriteLine($"Saved ({_save.Run.Bits:N0} Bits, run {_run.RunSeconds:0}s)");
+            System.Diagnostics.Debug.WriteLine($"Saved ({_save.Run.Bits:N0} Bits, run {_save.Run.RunSeconds:0}s)");
         }
 
         /// <summary>The win.</summary>
         private void OnGoldenSpinnerBought()
         {
-            System.Diagnostics.Debug.WriteLine($"WIN! Golden Spinner bought."); // TEMP until the win screen exists
+            ShowWin();
+        }
+
+        /// <summary>Changes state.</summary>
+        private void SetState(GameState state)
+        {
+            _state = state;
+            bool playing = state == GameState.Playing;
+            _shop.Enabled = playing;
+            _flick.Enabled = playing;
+            _desk.Enabled = playing;
+            _spinner.Enabled = playing;
+            if (playing)
+                _dialog = null;
+        }
+        private void ShowWin()
+        {
+            ProfileData profile = _save.Profile;
+            double clearSeconds = _run.RunSeconds; // the clock stopped when the state left Playing
+
+            // -- Best time --
+            bool newBest = profile.BestClearSeconds == null || clearSeconds < profile.BestClearSeconds;
+            if (newBest)
+                profile.BestClearSeconds = clearSeconds;
+
+            // -- Skin --
+            string skin = UnlockNextSkin(profile); // null once every skin is unlocked
+
+            // -- Record the win now: the profile keeps it, and the saved run is already a fresh one,
+            //    so quitting on this screen can't bring back the finished run --
+            _save.Run = new RunData();
+            _saves.Save(_save);
+
+            string[] lines =
+            {
+                "Golden Spinner bought!",
+                $"Clear time: {RunState.FormatTime(clearSeconds)}",
+                newBest ? "New best time!" : $"Best time: {RunState.FormatTime(profile.BestClearSeconds.Value)}",
+                skin != null ? $"New skin unlocked: {skin}" : "Every skin unlocked!",
+            };
+            _dialog = new Dialog("You win!", lines, "New run", () => SetState(GameState.Playing)); // TEMP button: the new-run task replaces it
+            SetState(GameState.Won);
+        }
+
+        /// <summary>Unlocks the first skin the player doesn't have and makes it the next run's skin. Null if none are left.</summary>
+        private static string UnlockNextSkin(ProfileData profile)
+        {
+            foreach (string skin in Balance.SkinNames)
+            {
+                if (!profile.UnlockedSkins.Contains(skin))
+                {
+                    profile.UnlockedSkins.Add(skin);
+                    profile.CurrentSkin = skin; // the next run shows off the new skin
+                    return skin;
+                }
+            }
+            return null;
         }
     }
 }

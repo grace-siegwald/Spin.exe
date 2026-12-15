@@ -116,5 +116,6 @@ namespace Spin.exe
         // --- WIN ---
         public const long GoldenSpinnerCost = 10_000_000; // requires Zero-Point bearing
         public const int GoldenRequiresBearing = 10;
+        public static readonly string[] SkinNames = { "Default", "Gold" };
     }
 }
