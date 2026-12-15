@@ -88,5 +88,21 @@ namespace Spin.exe
             }
             return -1; // slots are full
         }
+
+        /// <summary>Empties every slot and sets how many the player owns. For loading or a new run.</summary>
+        public void Reset(int slotCount)
+        {
+            SlotCount = Math.Clamp(slotCount, Balance.SlotsStart, Balance.SlotsMax);
+            Array.Clear(slots);
+        }
+
+        /// <summary>Puts a blower in a specific slot. False if that slot is locked or taken.</summary>
+        public bool TryPlace(int slot, Blower blower)
+        {
+            if (slot < 0 || slot >= SlotCount || slots[slot] != null)
+                return false;
+            slots[slot] = blower;
+            return true;
+        }
     }
 }

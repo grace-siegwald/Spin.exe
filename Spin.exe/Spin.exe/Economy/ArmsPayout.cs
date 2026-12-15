@@ -39,5 +39,11 @@ namespace Spin.exe
             Level++;
             return true;
         }
+
+        /// <summary>Sets the level directly, clamped. For loading a save or starting a new run.</summary>
+        public void SetLevel(int level)
+        {
+            Level = Math.Clamp(level, 0, Balance.ArmsMaxLevel);
+        }
     }
 }

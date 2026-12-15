@@ -30,5 +30,11 @@ namespace Spin.exe
             Bits -= cost;
             return true;
         }
+
+        /// <summary>Sets the balance directly. Only for loading a save or starting a new run.</summary>
+        public void Restore(long bits)
+        {
+            Bits = Math.Max(0, bits);
+        }
     }
 }

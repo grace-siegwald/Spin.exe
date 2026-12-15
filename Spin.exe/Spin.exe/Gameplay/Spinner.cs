@@ -133,5 +133,8 @@ namespace Spin.exe
             MaterialLevel = Math.Clamp(material, 0, MaxMaterialLevel); // clamp between zero and max material level
             Rpm = Math.Min(Rpm, MaxRpm); // so that a lower bearing can't leave the spinner faster than its new cap
         }
+
+        /// <summary>Stops the spinner dead. For loading a save or starting a new run.</summary>
+        public void Stop() => Rpm = 0f;
     }
 }

@@ -34,6 +34,9 @@ namespace Spin.exe
         private Speedometer _speedometer;
         private bool _showDebug;
         private KeyboardState _previousKeys;
+        private SaveSystem _saves; // the available saves
+        private SaveData _save; // an individual save's data
+        private RunState _run; // the current run state
 
         public Game1() 
         {
@@ -45,6 +48,10 @@ namespace Spin.exe
             _graphics.PreferredBackBufferWidth = Layout.ScreenWidth;
             _graphics.PreferredBackBufferHeight = Layout.ScreenHeight;
 
+            // -- Save File --
+            _saves = new SaveSystem();
+            _save = _saves.Load();
+            
             // -- Game Components (update order = add order) --
             Components.Add(new InputHandler(this));
             _mouse = new MouseController(this);
@@ -90,7 +97,10 @@ namespace Spin.exe
                 _wallet.Add(bits);
                 _income.Record(bits);
             };
-                
+
+            // -- Put the saved run into the now existing game objects --
+            _run = new RunState(_wallet, _arms, _spinner, _desk);
+            _run.Apply(_save.Run);
         }
 
         protected override void Initialize()
@@ -163,6 +173,13 @@ namespace Spin.exe
 
             for (int i = 0; i < lines.Length; i++)
                 _spriteBatch.DrawString(_smallFont, lines[i], position + new Vector2(0, i * lineHeight), ColorPalette.Ink);
+        }
+
+        /// <summary>Writes the current run (and the profile) to disk.</summary>
+        private void SaveGame()
+        {
+            _save.Run = _run.Capture();
+            _saves.Save(_save);
         }
     }
 }
