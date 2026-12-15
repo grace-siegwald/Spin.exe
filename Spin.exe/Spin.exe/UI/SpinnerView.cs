@@ -23,6 +23,8 @@ namespace Spin.exe
 
         /// <summary>The skin's colour on the body and arms.</summary>
         public Color SkinTint { get; set; } = Color.White;
+        /// <summary>How far the arms reach from the center, in pixels.</summary>
+        public float Reach => arm.Height;
 
         public SpinnerView(Spinner spinner, ArmsPayout arms)
         {
@@ -37,7 +39,7 @@ namespace Spin.exe
             bearing = content.Load<Texture2D>("bearing_cap");
         }
 
-        public void Draw(SpriteBatch spriteBatch)
+        public void Draw(SpriteBatch spriteBatch, float time)
         {
             Vector2 center = spinner.Location;
             float angle = MathHelper.ToRadians(spinner.Rotate); // converts degrees to radians
@@ -52,7 +54,8 @@ namespace Spin.exe
             }
 
             // -- Body --
-            spriteBatch.Draw(body, center, null, SkinTint, angle, Middle(body), 1f, SpriteEffects.None, 0f);
+            Color bodyTint = Materials.TintFor(spinner.MaterialLevel, time);
+            spriteBatch.Draw(body, center, null, bodyTint, angle, Middle(body), 1f, SpriteEffects.None, 0f);
 
             // -- Bearing --
             spriteBatch.Draw(bearing, center, null, Color.White, 0f, Middle(bearing), 1f, SpriteEffects.None, 0f);

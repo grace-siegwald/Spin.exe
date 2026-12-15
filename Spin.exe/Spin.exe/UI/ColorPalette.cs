@@ -42,5 +42,17 @@ namespace Spin.exe
         // Win items
         public static readonly Color Gold = new Color(227, 194, 122); // #E3C27A Golden Spinner only
         public static readonly Color GoldInk = new Color(62, 47, 14); // #3E2F0E text on the gold button
+
+        // Spinner body (same order as Balance.MaterialNames so they can use the same index)
+        public static readonly Color[] MaterialTints =
+        {
+            new Color(244, 175, 180), // #F4AFB4 Plastic (Rose)
+            new Color(230, 221, 235), // #E6DDEB Acrylic, frosted lilac
+            new Color(211, 215, 219), // #D3D7DB Aluminum
+            new Color(217, 164, 126), // #D9A47E Brass
+            new Color(188, 208, 220), // #BCD0DC Chrome, cool blue-silver
+            new Color(143, 147, 152), // #8F9398 Tungsten
+            new Color(183, 161, 211), // #B7A1D3 Tungsten-X, holo lilac (shimmers, see Materials)
+        };
     }
 }

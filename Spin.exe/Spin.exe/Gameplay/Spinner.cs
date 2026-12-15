@@ -23,8 +23,8 @@ namespace Spin.exe
         public float Rpm { get; private set; }
         /// <summary>Push from the blowers, in RPM per second.</summary>
         public float Push { get; set; }
-        /// <summary>Distance from the bearing to the tip of an arm.</summary>
-        public float Radius => this.SpriteTexture.Width / 2f * Scale;
+        /// <summary>Distance from the bearing to the arm tips, in pixels</summary>
+        public float Radius { get; set; }
 
         // ------ Rotation Stuff ------
         /// <summary>Total full revolutions since the beginning of the game.</summary>

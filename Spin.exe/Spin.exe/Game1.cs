@@ -123,7 +123,8 @@ namespace Spin.exe
         protected override void Initialize()
         {
             base.Initialize();
-            //_spinner.SetLevels(10, 0);
+            //_spinner.SetLevels(10, 0); // max level bearing
+            //_spinner.SetLevels(0, 6); // max level material
             //_wallet.Add(10_000_000);
         }
 
@@ -137,6 +138,13 @@ namespace Spin.exe
             _pixel = new Texture2D(GraphicsDevice, 1, 1);
             _pixel.SetData(new[] { Color.White });
             _spinnerView.LoadContent(Content);
+
+            // -- set the grab circle of the spinner --
+            _spinner.Radius = _spinnerView.Reach;
+            if (_spinnerView.Reach > Layout.SpinnerMaxRadius)
+            {
+                System.Diagnostics.Debug.WriteLine("Spinner arm reach exceeds maximum radius.");
+            }
         }
 
         protected override void Update(GameTime gameTime)
@@ -174,12 +182,13 @@ namespace Spin.exe
         protected override void Draw(GameTime gameTime)
         {
             GraphicsDevice.Clear(ColorPalette.Paper);
+            float time = (float)gameTime.TotalGameTime.TotalSeconds;
 
             // -- ONE Sprite Batch -- 
             _spriteBatch.Begin();
 
-            _deskView.Draw(_spriteBatch, _pixel, (float)gameTime.TotalGameTime.TotalSeconds);
-            _spinnerView.Draw(_spriteBatch);
+            _deskView.Draw(_spriteBatch, _pixel, time);
+            _spinnerView.Draw(_spriteBatch, time);
             _hud.Draw(_spriteBatch, _bigFont, _smallFont, _pixel);
             _speedometer.Draw(_spriteBatch, _bigFont, _smallFont, _pixel);
             _shop.Draw(_spriteBatch, _smallFont, _pixel);
@@ -226,6 +235,16 @@ namespace Spin.exe
 
             for (int i = 0; i < lines.Length; i++)
                 _spriteBatch.DrawString(_smallFont, lines[i], position + new Vector2(0, i * lineHeight), ColorPalette.Ink);
+
+            // -- The grab circle: Radius + GrabPadding, as a ring of dots --
+            float grabRadius = _spinner.Radius + Balance.GrabPadding;
+            const int Dots = 96;
+            for (int i = 0; i < Dots; i++)
+            {
+                float a = MathHelper.TwoPi * i / Dots;
+                Vector2 p = _spinner.Location + new Vector2(MathF.Cos(a), MathF.Sin(a)) * grabRadius;
+                _spriteBatch.Draw(_pixel, new Rectangle((int)p.X - 1, (int)p.Y - 1, 3, 3), ColorPalette.RoseInk);
+            }
         }
 
         /// <summary>Writes the current run (and the profile) to disk.</summary>
