@@ -44,13 +44,13 @@ namespace Spin.exe
         }
 
         /// <summary>Adds a row for this item under whatever was added last.</summary>
-        public void Add(IShopItem item)
+        public void Add(IShopItem item, Color? highlight = null)
         {
             Rectangle row = new Rectangle(Layout.ShopContent.X, nextY, Layout.ShopContent.Width, Layout.ShopRowHeight);
             if (row.Bottom > Layout.ShopContent.Bottom)
                 Debug.WriteLine($"SpinShop.exe is full: \"{item.Name}\" doesn't fit");
 
-            buttons.Add(new UpgradeButton(item, row));
+            buttons.Add(new UpgradeButton(item, row, highlight));
             nextY += Layout.ShopRowHeight + Layout.ShopRowGap;
         }
 

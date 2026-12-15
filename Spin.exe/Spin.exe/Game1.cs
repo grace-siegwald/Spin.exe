@@ -16,6 +16,7 @@ namespace Spin.exe
         private SpriteBatch _spriteBatch;
         private SpriteFont _smallFont;
         private Spinner _spinner;
+        private GoldenSpinnerItem _goldenSpinner;
         private Wallet _wallet;
         private IPayout _payout;
         private ArmsPayout _arms;
@@ -86,6 +87,10 @@ namespace Spin.exe
             {
                 _shop.Add(new BlowerItem(_desk, model));
             }
+            _goldenSpinner = new GoldenSpinnerItem(_spinner);
+            _goldenSpinner.Bought += OnGoldenSpinnerBought;
+            _shop.AddHeader("Goal");
+            _shop.Add(_goldenSpinner, ColorPalette.Gold);
             Components.Add(_shop);
 
             // -- Gameplay --
@@ -205,6 +210,12 @@ namespace Spin.exe
             _save.Run = _run.Capture();
             _saves.Save(_save);
             System.Diagnostics.Debug.WriteLine($"Saved ({_save.Run.Bits:N0} Bits, run {_run.RunSeconds:0}s)");
+        }
+
+        /// <summary>The win.</summary>
+        private void OnGoldenSpinnerBought()
+        {
+            System.Diagnostics.Debug.WriteLine($"WIN! Golden Spinner bought."); // TEMP until the win screen exists
         }
     }
 }
