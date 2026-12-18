@@ -1,4 +1,4 @@
-#SPIN.EXE
+# SPIN.EXE
 
 ## Game description (short)
 
